@@ -12,7 +12,7 @@
         </button>
 
         <div class="collapse navbar-collapse" id="adminNavbar">
-            <ul class="navbar-nav">
+            <ul class="navbar-nav me-auto">
 
                 <li class="nav-item">
                     <a class="nav-link" href="/admin/">Tổng quan</a>
@@ -42,6 +42,19 @@
                     </a>
                 </li>
 
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="btn btn-outline-light btn-sm" href="/" target="_blank">
+                        <i class="bi bi-shop me-1"></i>Xem Cửa Hàng
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-danger btn-sm" href="/logout.php">
+                        <i class="bi bi-box-arrow-right me-1"></i>Đăng xuất
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

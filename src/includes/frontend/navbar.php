@@ -4,71 +4,111 @@ $cartCount = array_sum(
 );
 $isLoggedIn = isset($_SESSION['customer_id']);
 $customerName = $_SESSION['customer_name'] ?? '';
-?>
-<nav class="navbar navbar-expand-lg bg-dark navbar-dark">
-    <div class="container">
-        <a class="navbar-brand" href="/">Sales Management</a>
 
+// Kiểm tra quyền Admin: qua session role hoặc flag is_admin
+$isAdmin = !empty($_SESSION['is_admin'])
+    || (isset($_SESSION['customer_role']) && $_SESSION['customer_role'] === 'admin');
+?>
+<nav class="navbar navbar-expand-lg app-navbar sticky-top shadow-sm">
+    <div class="container">
+        <!-- Logo & Thương hiệu -->
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-shop text-warning fs-4 me-2"></i>
+            <span>Cửa Hàng Của Tôi</span>
+        </a>
+
+        <!-- Nút toggle cho mobile -->
         <button
-            class="navbar-toggler"
+            class="navbar-toggler border-secondary"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#frontendNavbar"
+            aria-controls="frontendNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
         >
             <span class="navbar-toggler-icon"></span>
         </button>
 
+        <!-- Menu điều hướng chính & tiện ích -->
         <div class="collapse navbar-collapse" id="frontendNavbar">
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="/">Trang chủ</a>
+                    <a class="nav-link" href="/">
+                        <i class="bi bi-house-door me-1"></i>Trang chủ
+                    </a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/products.php">
-                        Sản phẩm
+                        <i class="bi bi-grid me-1"></i>Sản phẩm
                     </a>
                 </li>
             </ul>
 
-            <div class="d-flex gap-2 align-items-center">
+            <!-- Nhóm tiện ích bên phải: Giỏ hàng + Tài khoản -->
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-2 mt-lg-0">
+                <!-- Nút giỏ hàng với icon và badge nổi bật -->
                 <a
-                    class="btn btn-outline-light btn-sm"
+                    class="btn cart-btn d-inline-flex align-items-center"
                     href="/cart.php"
+                    title="Xem giỏ hàng"
                 >
-                    Giỏ hàng (<?= (int) $cartCount ?>)
+                    <i class="bi bi-cart3 fs-6 me-1"></i>
+                    <span>Giỏ hàng</span>
+                    <span class="cart-badge"><?= (int) $cartCount ?></span>
                 </a>
 
                 <?php if ($isLoggedIn): ?>
-                    <span class="text-light">
-                        <?= htmlspecialchars($customerName) ?>
-                    </span>
-                    <a
-                        class="btn btn-outline-light btn-sm"
-                        href="/logout.php"
-                    >
-                        Đăng xuất
-                    </a>
+                    <!-- Dropdown Người dùng khi đã đăng nhập -->
+                    <div class="dropdown">
+                        <button
+                            class="btn user-avatar-btn dropdown-toggle d-inline-flex align-items-center gap-2"
+                            type="button"
+                            id="userDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <i class="bi bi-person-circle fs-6 text-warning"></i>
+                            <span class="d-inline-block text-truncate" style="max-width: 140px;">
+                                <?= htmlspecialchars($customerName) ?>
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown">
+                            <li class="px-3 py-2 text-muted small border-bottom">
+                                Xin chào, <strong class="text-dark d-block"><?= htmlspecialchars($customerName) ?></strong>
+                            </li>
+                            <?php if ($isAdmin): ?>
+                                <li>
+                                    <a class="dropdown-item py-2 text-primary fw-semibold" href="/admin/">
+                                        <i class="bi bi-speedometer2 me-2"></i>Trang quản trị
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                            <?php endif; ?>
+                            <li>
+                                <a class="dropdown-item py-2 text-danger" href="/logout.php">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 <?php else: ?>
+                    <!-- Các nút cho khách vãng lai -->
                     <a
-                        class="btn btn-outline-light btn-sm"
+                        class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
                         href="/register.php"
                     >
-                        Đăng ký
+                        <i class="bi bi-person-plus"></i>
+                        <span>Đăng ký</span>
                     </a>
                     <a
-                        class="btn btn-outline-light btn-sm"
+                        class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
                         href="/login.php"
                     >
-                        Đăng nhập
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Đăng nhập</span>
                     </a>
                 <?php endif; ?>
-
-                <a
-                    class="btn btn-outline-light btn-sm"
-                    href="/admin/"
-                >
-                    Quản trị
-                </a>
             </div>
         </div>
     </div>

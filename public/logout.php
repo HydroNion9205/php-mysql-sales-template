@@ -7,7 +7,9 @@ require_once '/var/www/src/config/session.php';
  */
 unset(
     $_SESSION['customer_id'],
-    $_SESSION['customer_name']
+    $_SESSION['customer_name'],
+    $_SESSION['customer_role'],
+    $_SESSION['is_admin']
 );
 
 session_regenerate_id(true);

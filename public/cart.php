@@ -50,6 +50,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    if (isset($_POST['add_to_cart'])) {
+        $productID = (int) ($_POST['product_id'] ?? 0);
+        $quantity = max(1, (int) ($_POST['quantity'] ?? 1));
+
+        if ($productID > 0) {
+            $sqlStock = "
+                SELECT StockQuantity
+                FROM products
+                WHERE ProductID = ?
+                  AND IsActive = 1
+            ";
+            $stmtStock = $conn->prepare($sqlStock);
+            $stmtStock->bind_param('i', $productID);
+            $stmtStock->execute();
+            $stockResult = $stmtStock->get_result();
+            $stockRow = $stockResult->fetch_assoc();
+            $stockResult->free();
+            $stmtStock->close();
+
+            if ($stockRow && (int)$stockRow['StockQuantity'] > 0) {
+                $stockQuantity = (int)$stockRow['StockQuantity'];
+                $currentQuantity = $_SESSION['cart'][$productID] ?? 0;
+                $_SESSION['cart'][$productID] = min($currentQuantity + $quantity, $stockQuantity);
+            }
+        }
+
+        header('Location: /cart.php');
+        exit;
+    }
+
     if (isset($_POST['remove_product'])) {
         $productID = (int) $_POST['remove_product'];
         if ($productID > 0) {
