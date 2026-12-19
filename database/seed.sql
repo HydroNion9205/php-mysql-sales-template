@@ -69,3 +69,11 @@ VALUES
     (2, 450000.00, 1, 3),
     (1, 18500000.00, 2, 2),
     (2, 450000.00, 3, 3);
+
+-- Tính lại tổng tiền cho các đơn hàng mẫu từ chi tiết đơn hàng
+UPDATE orders o
+SET TotalAmount = (
+    SELECT COALESCE(SUM(od.Quantity * od.UnitPrice), 0)
+    FROM orderdetail od
+    WHERE od.OrderID = o.OrderID
+);

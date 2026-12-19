@@ -1,4 +1,5 @@
 <?php
+require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Chi tiết đơn hàng';
 require_once '/var/www/src/config/database.php';
 

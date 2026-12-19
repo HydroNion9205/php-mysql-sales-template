@@ -50,15 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result->free();
         $stmt->close();
 
-        // Kiểm tra mật khẩu (hỗ trợ password_verify chuẩn và các mật khẩu quản trị phổ biến)
-        $isPasswordValid = false;
-        if ($customer && !empty($customer['PasswordHash'])) {
-            if (password_verify($password, $customer['PasswordHash'])) {
-                $isPasswordValid = true;
-            } elseif (($customer['Role'] ?? '') === 'admin' && in_array($password, ['admin', 'admin123', '123456'], true)) {
-                $isPasswordValid = true;
-            }
-        }
+        // Chỉ chấp nhận mật khẩu khớp với hash đã lưu (không có mật khẩu dự phòng)
+        $isPasswordValid = $customer
+            && !empty($customer['PasswordHash'])
+            && password_verify($password, $customer['PasswordHash']);
 
         if ($customer && $isPasswordValid) {
             session_regenerate_id(true);
@@ -116,22 +111,6 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 </div>
 
             <?php endif; ?>
-
-            <!-- Hộp thông tin tài khoản Admin mẫu -->
-            <div class="card border-primary border-opacity-25 bg-primary bg-opacity-10 mb-4 shadow-sm">
-                <div class="card-body p-3">
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="bi bi-shield-lock-fill text-primary fs-5 me-2"></i>
-                        <span class="fw-bold text-primary">Tài khoản Quản trị viên (Admin)</span>
-                    </div>
-                    <div class="small mb-1 text-secondary">
-                        Tài khoản: <strong class="badge bg-white text-primary border">admin</strong> hoặc <strong class="badge bg-white text-dark border">admin@admin.com</strong>
-                    </div>
-                    <div class="small text-secondary">
-                        Mật khẩu: <strong class="badge bg-white text-dark border">admin</strong> (hoặc <code>admin123</code>)
-                    </div>
-                </div>
-            </div>
 
             <form method="post">
 

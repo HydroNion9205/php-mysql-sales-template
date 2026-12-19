@@ -1,5 +1,5 @@
 <?php
-
+require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý danh mục';
 
 require_once '/var/www/src/config/database.php';
@@ -31,6 +31,16 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </a>
 
     </div>
+
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($_SESSION['flash_success']) ?></div>
+        <?php unset($_SESSION['flash_success']); ?>
+    <?php endif; ?>
+
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($_SESSION['flash_error']) ?></div>
+        <?php unset($_SESSION['flash_error']); ?>
+    <?php endif; ?>
 
     <div class="table-responsive">
 
@@ -65,13 +75,15 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
                     <td>
 
-                        <a href="#" class="btn btn-sm btn-warning">
+                        <a href="/admin/categories/edit.php?id=<?= (int) $category['CategoryID'] ?>" class="btn btn-sm btn-warning">
                             Sửa
                         </a>
 
-                        <a href="#" class="btn btn-sm btn-danger">
-                            Xóa
-                        </a>
+                        <form method="post" action="/admin/categories/delete.php" class="d-inline"
+                              onsubmit="return confirm('Xóa danh mục này?');">
+                            <input type="hidden" name="id" value="<?= (int) $category['CategoryID'] ?>">
+                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                        </form>
 
                     </td>
 
