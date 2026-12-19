@@ -14,6 +14,7 @@ if (!isset($formTitle)) {
     <?php endif; ?>
 
     <form method="post">
+        <?= csrf_field() ?>
 
         <div class="mb-3">
             <label for="categoryName" class="form-label">Tên danh mục</label>

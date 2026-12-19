@@ -23,7 +23,7 @@ $categoryID = isset($_GET['category'])
     ? (int) $_GET['category']
     : 0;
 
-$keyword = isset($_GET['keyword'])
+$keyword = isset($_GET['keyword']) && is_string($_GET['keyword'])
     ? trim($_GET['keyword'])
     : '';
 

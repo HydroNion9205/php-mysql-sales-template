@@ -195,6 +195,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
             <?php if ((int) $product['StockQuantity'] > 0): ?>
                 <form method="post" class="mb-4">
+                    <?= csrf_field() ?>
                     <div class="row g-3 align-items-end">
                         <div class="col-auto">
                             <label for="quantity" class="form-label">

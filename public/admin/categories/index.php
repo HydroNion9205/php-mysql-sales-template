@@ -81,6 +81,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
                         <form method="post" action="/admin/categories/delete.php" class="d-inline"
                               onsubmit="return confirm('Xóa danh mục này?');">
+                            <?= csrf_field() ?>
                             <input type="hidden" name="id" value="<?= (int) $category['CategoryID'] ?>">
                             <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
                         </form>

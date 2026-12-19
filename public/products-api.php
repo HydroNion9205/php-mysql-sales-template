@@ -67,9 +67,13 @@ function formatPrice(price) {
 }
 
 function escapeHtml(value) {
-    const element = document.createElement('div');
-    element.textContent = String(value ?? '');
-    return element.innerHTML;
+    // Thoát cả dấu nháy để an toàn khi chèn vào thuộc tính (alt="...")
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
 
 function createProductCard(product) {
