@@ -30,6 +30,7 @@ CREATE TABLE customers (
     Phone VARCHAR(20),
     Email VARCHAR(255) NULL,
     PasswordHash VARCHAR(255) NULL,
+    Role VARCHAR(20) NOT NULL DEFAULT 'customer',
 
     CONSTRAINT uq_customers_email UNIQUE (Email)
 ) CHARACTER SET utf8mb4

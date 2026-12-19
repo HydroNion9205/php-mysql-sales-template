@@ -1,5 +1,5 @@
 <?php
-
+require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý sản phẩm';
 
 require_once '/var/www/src/config/database.php';
@@ -17,15 +17,11 @@ $sql = "
         s.SupplierName,
         pi.ImageFile,
         pi.AltText
-    FROM
-        products AS p,
-        categories AS c,
-        product_images AS pi,
-        suppliers AS s
-    WHERE
-        p.CategoryID = c.CategoryID
-        AND p.SupplierID = s.SupplierID
-        AND p.ProductID = pi.ProductID
+    FROM products AS p
+    INNER JOIN categories AS c ON c.CategoryID = p.CategoryID
+    INNER JOIN suppliers AS s ON s.SupplierID = p.SupplierID
+    LEFT JOIN product_images AS pi
+        ON pi.ProductID = p.ProductID
         AND pi.IsPrimary = 1
     ORDER BY
         p.ProductID
@@ -47,6 +43,16 @@ require_once '/var/www/src/includes/admin/navbar.php';
             Thêm sản phẩm
         </a>
     </div>
+
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($_SESSION['flash_success']) ?></div>
+        <?php unset($_SESSION['flash_success']); ?>
+    <?php endif; ?>
+
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($_SESSION['flash_error']) ?></div>
+        <?php unset($_SESSION['flash_error']); ?>
+    <?php endif; ?>
 
     <div class="table-responsive">
 
@@ -78,12 +84,16 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     ?>
 
                     <td>
+                        <?php if ($imageFile !== ''): ?>
                         <img
                             src="/uploads/products/<?= htmlspecialchars($imageFile) ?>"
                             alt="<?= htmlspecialchars($altText) ?>"
                             width="80"
                             class="img-thumbnail"
                         >
+                        <?php else: ?>
+                        <span class="text-muted small">Chưa có ảnh</span>
+                        <?php endif; ?>
                     </td>
                     <td><?= htmlspecialchars($product['ProductCode']) ?></td>
 

@@ -304,6 +304,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
             $conn->commit();
 
             $_SESSION['cart'] = [];
+            // Ghi nhớ các đơn vừa đặt trong phiên để chỉ người đặt mới xem được trang xác nhận
+            $_SESSION['placed_orders'][] = (int) $orderID;
+
             header('Location: /order-success.php?id=' . $orderID);
             exit;
         } catch (Throwable $e) {

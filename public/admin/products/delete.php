@@ -1,4 +1,5 @@
 <?php
+require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -9,25 +10,48 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $productID = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 
 if ($productID <= 0) {
+    $_SESSION['flash_error'] = 'Mã sản phẩm không hợp lệ.';
     header('Location: /admin/products/');
     exit;
 }
 
-$sql = "
-    DELETE FROM products
-    WHERE ProductID = ?
-";
-
-$stmt = $conn->prepare($sql);
+// Lấy danh sách file ảnh trước khi xóa (bảng product_images sẽ tự xóa theo ON DELETE CASCADE)
+$imageFiles = [];
+$stmt = $conn->prepare('SELECT ImageFile FROM product_images WHERE ProductID = ?');
 $stmt->bind_param('i', $productID);
+$stmt->execute();
+$result = $stmt->get_result();
+while ($row = $result->fetch_assoc()) {
+    $imageFiles[] = $row['ImageFile'];
+}
+$stmt->close();
 
-if ($stmt->execute()) {
+try {
+    $stmt = $conn->prepare('DELETE FROM products WHERE ProductID = ?');
+    $stmt->bind_param('i', $productID);
+    $stmt->execute();
+    $deleted = $stmt->affected_rows;
     $stmt->close();
-    $conn->close();
-    header('Location: /admin/products/');
-    exit;
+
+    if ($deleted > 0) {
+        // Xóa file ảnh trên đĩa sau khi xóa dữ liệu thành công
+        foreach ($imageFiles as $fileName) {
+            $path = '/var/www/html/uploads/products/' . basename($fileName);
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+        $_SESSION['flash_success'] = 'Đã xóa sản phẩm.';
+    } else {
+        $_SESSION['flash_error'] = 'Không tìm thấy sản phẩm cần xóa.';
+    }
+} catch (mysqli_sql_exception $e) {
+    // 1451: sản phẩm đã có trong đơn hàng (khóa ngoại từ orderdetail)
+    $_SESSION['flash_error'] = $e->getCode() === 1451
+        ? 'Không thể xóa: sản phẩm đã có trong đơn hàng. Hãy chuyển sang trạng thái ngừng bán thay vì xóa.'
+        : 'Không thể xóa sản phẩm do lỗi cơ sở dữ liệu.';
 }
 
-$stmt->close();
 $conn->close();
-die('Không thể xóa sản phẩm.');
+header('Location: /admin/products/');
+exit;

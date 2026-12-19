@@ -8,7 +8,10 @@ $orderID = isset($_GET['id'])
     ? (int) $_GET['id']
     : 0;
 
-if ($orderID <= 0) {
+$placedOrders = $_SESSION['placed_orders'] ?? [];
+
+// Chỉ người vừa đặt đơn (trong cùng phiên) mới xem được thông tin giao hàng
+if ($orderID <= 0 || !in_array($orderID, $placedOrders, true)) {
     header('Location: /');
     exit;
 }
