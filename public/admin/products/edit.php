@@ -173,7 +173,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 if ($files['error'][$i] !== UPLOAD_ERR_OK) {
-                    $error = 'Có lỗi xảy ra khi upload ảnh.';
+                    $error = in_array($files['error'][$i], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                        ? 'Mỗi ảnh chỉ được có kích thước tối đa 2 MB.'
+                        : 'Có lỗi xảy ra khi upload ảnh.';
                     break;
                 }
 
@@ -219,6 +221,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $imageCount = (int) $imageState['ImageCount'];
                 $nextSortOrder = (int) $imageState['MaxSortOrder'] + 1;
+
+                // Giữ cùng quy tắc với trang thêm sản phẩm: tối đa 4 ảnh
+                if ($imageCount + count($validImages) > 4) {
+                    $error = 'Mỗi sản phẩm chỉ được có tối đa 4 ảnh (hiện có '
+                        . $imageCount . ' ảnh).';
+                }
+            }
+
+            if (!$error) {
 
                 $movedFiles = [];
 
@@ -378,28 +389,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE ProductID = ?
             ";
 
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param(
-                'ssssdiiiii',
-                $productCode,
-                $productName,
-                $description,
-                $unit,
-                $price,
-                $stockQuantity,
-                $isActive,
-                $supplierID,
-                $categoryID,
-                $productID
-            );
+            try {
+                $stmt = $conn->prepare($sql);
+                $stmt->bind_param(
+                    'ssssdiiiii',
+                    $productCode,
+                    $productName,
+                    $description,
+                    $unit,
+                    $price,
+                    $stockQuantity,
+                    $isActive,
+                    $supplierID,
+                    $categoryID,
+                    $productID
+                );
 
-            if ($stmt->execute()) {
+                $stmt->execute();
+                $stmt->close();
+
+                $_SESSION['flash_success'] = 'Đã cập nhật sản phẩm.';
                 header('Location: /admin/products/');
                 exit;
+            } catch (mysqli_sql_exception $e) {
+                if ($e->getCode() === 1062) {
+                    $error = "Mã sản phẩm '" . $productCode . "' đã tồn tại. Vui lòng chọn mã khác.";
+                } elseif ($e->getCode() === 1452) {
+                    $error = 'Danh mục hoặc nhà cung cấp không tồn tại.';
+                } else {
+                    $error = 'Không thể cập nhật sản phẩm.';
+                }
             }
-
-            $error = 'Không thể cập nhật sản phẩm.';
-            $stmt->close();
         }
     }
 }
@@ -461,6 +481,15 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <?php endif; ?>
 
     <form method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+        <!--
+            Nút submit mặc định: khi nhấn Enter trong ô nhập liệu, trình duyệt dùng nút submit
+            đầu tiên của form. Nếu không có nút này, Enter sẽ kích hoạt nút "Xóa ảnh" đầu tiên.
+        -->
+        <button type="submit" tabindex="-1" aria-hidden="true"
+                style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+            Cập nhật sản phẩm
+        </button>
         <div class="row">
             <div class="col-md-4 mb-3">
                 <label for="productCode" class="form-label">Mã sản phẩm</label>
@@ -660,7 +689,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 multiple
             >
             <div class="form-text">
-                Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB.
+                Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB, mỗi sản phẩm tối đa 4 ảnh.
             </div>
         </div>
 

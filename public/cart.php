@@ -5,6 +5,9 @@ require_once '/var/www/src/config/database.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['update_cart'])) {
         $quantities = $_POST['quantities'] ?? [];
+        if (!is_array($quantities)) {
+            $quantities = [];
+        }
         foreach ($quantities as $productID => $quantity) {
             $productID = (int) $productID;
             $quantity = (int) $quantity;
@@ -156,6 +159,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </a>
     <?php else: ?>
         <form method="post" action="/cart.php">
+            <?= csrf_field() ?>
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>

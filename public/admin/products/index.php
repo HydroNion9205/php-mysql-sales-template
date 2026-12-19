@@ -145,6 +145,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                             class="d-inline"
                             onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');"
                         >
+                            <?= csrf_field() ?>
                             <input
                                 type="hidden"
                                 name="id"

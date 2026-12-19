@@ -88,8 +88,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Kiểm tra TẤT CẢ ảnh trước khi bắt đầu transaction
             for ($i = 0; $i < $fileCount; $i++) {
 
+                if ($files['error'][$i] === UPLOAD_ERR_NO_FILE) {
+                    $error = 'Vui lòng chọn ảnh sản phẩm.';
+                    break;
+                }
+
                 if ($files['error'][$i] !== UPLOAD_ERR_OK) {
-                    $error = 'Có file ảnh upload không thành công.';
+                    $error = in_array($files['error'][$i], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                        ? 'Mỗi file ảnh không được vượt quá 2 MB.'
+                        : 'Có file ảnh upload không thành công.';
                     break;
                 }
 
@@ -240,13 +247,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
+                    // Lấy mã lỗi từ ngoại lệ ($conn->errno đã bị rollback() xóa về 0)
                     if (
                         $e instanceof mysqli_sql_exception
-                        && $conn->errno === 1062
+                        && $e->getCode() === 1062
                     ) {
-                        $error = "Mã sản phẩm '"
-                            . htmlspecialchars($productCode)
+                        // Không htmlspecialchars ở đây: phần hiển thị đã thoát HTML
+                        $error = "Mã sản phẩm '" . $productCode
                             . "' đã tồn tại. Vui lòng chọn mã khác.";
+                    } elseif (
+                        $e instanceof mysqli_sql_exception
+                        && $e->getCode() === 1452
+                    ) {
+                        $error = 'Danh mục hoặc nhà cung cấp không tồn tại.';
                     } else {
                         $error = $e->getMessage();
                     }
@@ -270,6 +283,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <?php endif; ?>
 
     <form method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
 
         <div class="row">
             <div class="col-md-4 mb-3">

@@ -114,13 +114,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $passwordHash
             );
 
-            $stmtInsert->execute();
-            $stmtInsert->close();
+            try {
+                $stmtInsert->execute();
+                $stmtInsert->close();
 
-            header(
-                'Location: /login.php?registered=1'
-            );
-            exit;
+                header(
+                    'Location: /login.php?registered=1'
+                );
+                exit;
+            } catch (mysqli_sql_exception $e) {
+                // 1062: email vừa được đăng ký bởi một yêu cầu khác
+                if ($e->getCode() !== 1062) {
+                    throw $e;
+                }
+
+                $errorMessage =
+                    'Email này đã được sử dụng.';
+            }
         }
     }
 }
@@ -149,6 +159,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <?php endif; ?>
 
             <form method="post">
+                <?= csrf_field() ?>
 
                 <div class="mb-3">
                     <label
