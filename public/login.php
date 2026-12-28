@@ -3,11 +3,13 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/login_throttle.php';
+require_once '/var/www/src/includes/login_redirect.php';
 
 $pageTitle = 'Đăng nhập';
+$next = next_path();
 
 if (isset($_SESSION['customer_id'])) {
-    header('Location: /');
+    header('Location: ' . ($next ?: '/'));
     exit;
 }
 
@@ -77,7 +79,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             }
 
-            header('Location: /');
+            // Khách quay lại trang đang xem trước khi đăng nhập
+            header('Location: ' . ($next ?: '/'));
             exit;
 
         } else {
@@ -172,7 +175,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
             </form>
 
-            <p class="small text-center mt-3 mb-0">
+            <p class="text-center mt-3 mb-0">
+                Chưa có tài khoản?
+                <a href="<?= htmlspecialchars(with_next('/register.php', $next)) ?>">Đăng ký</a>
+            </p>
+            <p class="small text-center mt-2 mb-0">
                 Quên mật khẩu? Gọi hotline <a href="tel:19006868">1900 6868</a>
                 để được cấp mật khẩu mới.
             </p>

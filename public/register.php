@@ -3,6 +3,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/login_redirect.php';
 
 $pageTitle = 'Đăng ký tài khoản';
 
@@ -128,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmtInsert->close();
 
                 header(
-                    'Location: /login.php?registered=1'
+                    'Location: ' . with_next('/login.php?registered=1', next_path())
                 );
                 exit;
             } catch (mysqli_sql_exception $e) {

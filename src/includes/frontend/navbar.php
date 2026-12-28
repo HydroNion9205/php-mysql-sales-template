@@ -1,4 +1,6 @@
 <?php
+require_once '/var/www/src/includes/login_redirect.php';
+
 $cartCount = array_sum(
     $_SESSION['cart'] ?? []
 );
@@ -13,6 +15,11 @@ $isAdmin = !empty($_SESSION['is_admin'])
 $navPage = basename($_SERVER['SCRIPT_NAME']);
 $navOnHome = $navPage === 'index.php';
 $navOnProducts = in_array($navPage, ['products.php', 'product-detail.php', 'products-api.php'], true);
+
+// Trang quay lại sau khi đăng nhập. Trang đăng nhập và đăng ký giữ trang đã có trên URL
+$navNext = in_array($navPage, ['login.php', 'register.php'], true)
+    ? next_path()
+    : ($navOnHome ? '' : $_SERVER['REQUEST_URI']);
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
     <div class="container">
@@ -111,14 +118,14 @@ $navOnProducts = in_array($navPage, ['products.php', 'product-detail.php', 'prod
                     <!-- Các nút cho khách vãng lai -->
                     <a
                         class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1"
-                        href="/register.php"
+                        href="<?= htmlspecialchars(with_next('/register.php', $navNext)) ?>"
                     >
                         <i class="bi bi-person-plus"></i>
                         <span>Đăng ký</span>
                     </a>
                     <a
                         class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
-                        href="/login.php"
+                        href="<?= htmlspecialchars(with_next('/login.php', $navNext)) ?>"
                     >
                         <i class="bi bi-box-arrow-in-right"></i>
                         <span>Đăng nhập</span>

@@ -4,6 +4,7 @@ require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
 require_once '/var/www/src/includes/format.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/login_redirect.php';
 
 $pageTitle = 'Đặt hàng';
 $cart = $_SESSION['cart'] ?? [];
@@ -129,7 +130,7 @@ if ($isLoggedIn) {
             $_SESSION['customer_id'],
             $_SESSION['customer_name']
         );
-        header('Location: /login.php');
+        header('Location: ' . with_next('/login.php', '/checkout.php'));
         exit;
     }
 
@@ -386,6 +387,15 @@ require_once '/var/www/src/includes/frontend/navbar.php';
     <?php if ($errorMessage !== ''): ?>
         <div class="alert alert-danger">
             <?= htmlspecialchars($errorMessage) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$isLoggedIn): ?>
+        <div class="alert alert-info">
+            Bạn đã có tài khoản?
+            <a href="<?= with_next('/login.php', '/checkout.php') ?>" class="alert-link">Đăng nhập</a>
+            để tự điền thông tin và xem lại đơn hàng sau này. Bạn cũng có thể đặt hàng ngay
+            mà không cần tài khoản.
         </div>
     <?php endif; ?>
 

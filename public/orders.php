@@ -3,9 +3,10 @@ require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
 require_once '/var/www/src/includes/format.php';
+require_once '/var/www/src/includes/login_redirect.php';
 
 if (!isset($_SESSION['customer_id'])) {
-    header('Location: /login.php');
+    header('Location: ' . with_next('/login.php', $_SERVER['REQUEST_URI']));
     exit;
 }
 
