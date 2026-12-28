@@ -30,7 +30,7 @@ $navOnProducts = in_array($navPage, ['products.php', 'product-detail.php', 'prod
             data-bs-target="#frontendNavbar"
             aria-controls="frontendNavbar"
             aria-expanded="false"
-            aria-label="Toggle navigation"
+            aria-label="Mở hoặc đóng menu"
         >
             <span class="navbar-toggler-icon"></span>
         </button>

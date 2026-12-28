@@ -348,6 +348,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 type="email"
                                 class="form-control form-control-lg border-0 shadow-sm"
                                 placeholder="Email của bạn"
+                                aria-label="Email nhận tin"
                                 required
                             >
                             <button type="submit" class="btn btn-accent btn-lg px-4 flex-shrink-0">

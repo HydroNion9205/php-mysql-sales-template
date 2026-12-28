@@ -254,6 +254,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         min="1"
                                         max="<?= (int) $item['StockQuantity'] ?>"
                                         required
+                                        aria-label="Số lượng <?= htmlspecialchars($item['ProductName']) ?>"
                                         class="form-control mx-auto"
                                         style="width: 90px;"
                                     >
@@ -266,6 +267,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         type="submit"
                                         name="remove_product"
                                         value="<?= (int) $item['ProductID'] ?>"
+                                        aria-label="Xóa <?= htmlspecialchars($item['ProductName']) ?>"
                                         class="btn btn-sm btn-outline-danger"
                                         formnovalidate
                                     >

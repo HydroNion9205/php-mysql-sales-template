@@ -19,6 +19,9 @@ $navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#adminNavbar"
+            aria-controls="adminNavbar"
+            aria-expanded="false"
+            aria-label="Mở hoặc đóng menu"
         >
             <span class="navbar-toggler-icon"></span>
         </button>
