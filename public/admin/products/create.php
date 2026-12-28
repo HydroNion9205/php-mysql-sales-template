@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Thêm sản phẩm';
 
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/validation.php';
 
 $error = '';
 
@@ -64,7 +65,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ) {
         $error = 'Vui lòng chọn ảnh sản phẩm.';
 
-    } else {
+    } elseif (($error = product_limit_error(
+        $productCode,
+        $productName,
+        $description,
+        $unit,
+        $price,
+        $stockQuantity
+    )) === '') {
 
         $fileCount = count($files['name']);
 
@@ -209,6 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $altText = ($image['is_primary'] === 1)
                             ? $productName . ' - ảnh chính'
                             : $productName . ' - ảnh ' . ($index + 1);
+                        $altText = mb_substr($altText, 0, 255);
 
                         $imageFile = $image['file_name'];
                         $isPrimary = $image['is_primary'];
@@ -260,6 +269,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         && $e->getCode() === 1452
                     ) {
                         $error = 'Danh mục hoặc nhà cung cấp không tồn tại.';
+                    } elseif ($e instanceof mysqli_sql_exception) {
+                        error_log('Create product failed: ' . $e->getMessage());
+                        $error = 'Không thể thêm sản phẩm do lỗi cơ sở dữ liệu.';
                     } else {
                         $error = $e->getMessage();
                     }
@@ -295,6 +307,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="productCode"
                     name="product_code"
+                    maxlength="50"
                     value="<?= htmlspecialchars($_POST['product_code'] ?? '') ?>"
                     required
                 >
@@ -309,6 +322,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="productName"
                     name="product_name"
+                    maxlength="255"
                     value="<?= htmlspecialchars($_POST['product_name'] ?? '') ?>"
                     required
                 >
@@ -337,6 +351,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="unit"
                     name="unit"
+                    maxlength="20"
                     value="<?= htmlspecialchars($_POST['unit'] ?? '') ?>"
                 >
             </div>
@@ -351,6 +366,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     id="price"
                     name="price"
                     min="0"
+                    max="9999999999.99"
                     step="0.01"
                     value="<?= htmlspecialchars($_POST['price'] ?? '0') ?>"
                     required
@@ -366,6 +382,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="stockQuantity"
                     name="stock_quantity"
+                    max="2147483647"
                     min="0"
                     value="<?= htmlspecialchars($_POST['stock_quantity'] ?? '0') ?>"
                     required

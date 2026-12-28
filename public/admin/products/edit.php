@@ -2,6 +2,7 @@
 require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Sửa sản phẩm';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/validation.php';
 
 $error = '';
 
@@ -266,6 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 ? ' - ảnh chính'
                                 : ' - ảnh ' . $sortOrder
                         );
+                        $altText = mb_substr($altText, 0, 255);
 
                         $stmtInsertImage->bind_param(
                             'issii',
@@ -374,7 +376,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Vui lòng chọn danh mục.';
         } elseif ($supplierID <= 0) {
             $error = 'Vui lòng chọn nhà cung cấp.';
-        } else {
+        } elseif (($error = product_limit_error(
+            $productCode,
+            $productName,
+            $description,
+            $unit,
+            $price,
+            $stockQuantity
+        )) === '') {
             $sql = "
                 UPDATE products
                 SET ProductCode = ?,
@@ -498,6 +507,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="productCode"
                     name="product_code"
+                    maxlength="50"
                     value="<?= htmlspecialchars($_POST['product_code'] ?? $product['ProductCode']) ?>"
                     required
                 >
@@ -510,6 +520,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="productName"
                     name="product_name"
+                    maxlength="255"
                     value="<?= htmlspecialchars($_POST['product_name'] ?? $product['ProductName']) ?>"
                     required
                 >
@@ -534,6 +545,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="unit"
                     name="unit"
+                    maxlength="20"
                     value="<?= htmlspecialchars($_POST['unit'] ?? $product['Unit'] ?? '') ?>"
                 >
             </div>
@@ -544,6 +556,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     type="number"
                     step="0.01"
                     min="0"
+                    max="9999999999.99"
                     class="form-control"
                     id="price"
                     name="price"
@@ -560,6 +573,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="stockQuantity"
                     name="stock_quantity"
+                    max="2147483647"
                     value="<?= htmlspecialchars($_POST['stock_quantity'] ?? $product['StockQuantity']) ?>"
                     required
                 >

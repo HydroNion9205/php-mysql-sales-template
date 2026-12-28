@@ -13,3 +13,38 @@ function normalize_phone(string $phone): ?string
 
     return preg_match('/^0(?:[35789]\d{8}|2\d{9})$/D', $phone) ? $phone : null;
 }
+
+/*
+ * Kiểm tra dữ liệu sản phẩm có vừa với các cột trong bảng products không.
+ * Trả về thông báo lỗi, hoặc chuỗi rỗng nếu hợp lệ.
+ */
+function product_limit_error(
+    string $productCode,
+    string $productName,
+    string $description,
+    string $unit,
+    float $price,
+    int $stockQuantity
+): string {
+    if (mb_strlen($productCode) > 50) {
+        return 'Mã sản phẩm tối đa 50 ký tự.';
+    }
+    if (mb_strlen($productName) > 255) {
+        return 'Tên sản phẩm tối đa 255 ký tự.';
+    }
+    // Cột TEXT giới hạn theo byte, không theo số ký tự
+    if (strlen($description) > 65535) {
+        return 'Mô tả sản phẩm quá dài.';
+    }
+    if (mb_strlen($unit) > 20) {
+        return 'Đơn vị tính tối đa 20 ký tự.';
+    }
+    if ($price > 9999999999.99) {
+        return 'Giá sản phẩm phải nhỏ hơn 10 tỷ đồng.';
+    }
+    if ($stockQuantity > 2147483647) {
+        return 'Số lượng tồn kho quá lớn.';
+    }
+
+    return '';
+}

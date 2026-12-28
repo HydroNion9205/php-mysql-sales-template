@@ -138,6 +138,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
     }
 
     if ($errorMessage === '') {
+        if (mb_strlen($customerName) > 100) {
+            $errorMessage = 'Họ và tên tối đa 100 ký tự.';
+        } elseif (mb_strlen($address) > 200) {
+            $errorMessage = 'Địa chỉ tối đa 200 ký tự.';
+        }
+    }
+
+    if ($errorMessage === '') {
         $normalizedPhone = normalize_phone($phone);
 
         if ($normalizedPhone === null) {
@@ -326,7 +334,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
             exit;
         } catch (Throwable $e) {
             $conn->rollback();
-            $errorMessage = $e->getMessage();
+
+            // Không hiện lỗi SQL cho khách, chỉ ghi vào log máy chủ
+            if ($e instanceof mysqli_sql_exception) {
+                error_log('Checkout failed: ' . $e->getMessage());
+                $errorMessage = 'Không thể đặt hàng lúc này. Vui lòng thử lại sau.';
+            } else {
+                $errorMessage = $e->getMessage();
+            }
         }
     }
 }
@@ -387,6 +402,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     class="form-control"
                                     id="customer_name"
                                     name="customer_name"
+                                    maxlength="100"
                                     value="<?= htmlspecialchars($customerName) ?>"
                                     required
                                 >
@@ -417,6 +433,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 class="form-control"
                                 id="address"
                                 name="address"
+                                maxlength="200"
                                 rows="3"
                                 required
                             ><?= htmlspecialchars($address) ?></textarea>
