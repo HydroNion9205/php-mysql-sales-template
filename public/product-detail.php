@@ -127,6 +127,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     style="height: 420px;"
                 >
                     <img
+                        id="main-image"
                         src="/uploads/products/<?= htmlspecialchars($images[0]['ImageFile']) ?>"
                         alt="<?= htmlspecialchars($product['ProductName']) ?>"
                         style="width: 100%; height: 100%; object-fit: contain;"
@@ -134,19 +135,20 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 </div>
 
                 <?php if (count($images) > 1): ?>
+                    <!-- Bấm ảnh nhỏ để xem lớn ở khung trên. Khi tắt JavaScript, liên kết mở thẳng file ảnh -->
                     <div class="row g-2">
-                        <?php foreach ($images as $image): ?>
+                        <?php foreach ($images as $index => $image): ?>
                             <div class="col-4">
-                                <div
-                                    class="border rounded bg-light d-flex align-items-center justify-content-center p-2"
-                                    style="height: 120px;"
+                                <a
+                                    href="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
+                                    class="product-thumb"
+                                    <?= $index === 0 ? 'aria-current="true"' : '' ?>
                                 >
                                     <img
                                         src="/uploads/products/<?= htmlspecialchars($image['ImageFile']) ?>"
-                                        alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                                        style="width: 100%; height: 100%; object-fit: contain;"
+                                        alt="Xem ảnh <?= $index + 1 ?> của <?= htmlspecialchars($product['ProductName']) ?>"
                                     >
-                                </div>
+                                </a>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -246,6 +248,25 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </div>
     </div>
 </main>
+
+<script>
+const mainImage = document.getElementById('main-image');
+const thumbs = document.querySelectorAll('.product-thumb');
+
+thumbs.forEach((thumb) => {
+    thumb.addEventListener('click', (event) => {
+        // Giữ thao tác mở ảnh ở thẻ mới bằng Ctrl, Shift hoặc phím Command
+        if (event.ctrlKey || event.shiftKey || event.metaKey) {
+            return;
+        }
+
+        event.preventDefault();
+        mainImage.src = thumb.href;
+        thumbs.forEach((other) => other.removeAttribute('aria-current'));
+        thumb.setAttribute('aria-current', 'true');
+    });
+});
+</script>
 
 <?php
 require_once '/var/www/src/includes/frontend/footer.php';
