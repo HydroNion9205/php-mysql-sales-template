@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý sản phẩm';
 
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/format.php';
 
 $sql = "
     SELECT
@@ -106,12 +107,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     <td><?= htmlspecialchars($product['Unit'] ?? '') ?></td>
 
                     <td class="text-end">
-                        <?= number_format(
-                            (float) $product['Price'],
-                            0,
-                            ',',
-                            '.'
-                        ) ?> đ
+                        <?= format_price($product['Price']) ?>
                     </td>
 
                     <td class="text-end">

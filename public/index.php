@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/format.php';
 
 $pageTitle = 'Cửa Hàng Của Tôi - Thiết Bị Công Nghệ Chính Hãng & Giá Tốt';
 
@@ -290,7 +291,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     </div>
 
                                     <div class="product-price">
-                                        <?= number_format((float) $product['Price'], 0, ',', '.') ?> ₫
+                                        <?= format_price($product['Price']) ?>
                                     </div>
 
                                     <!-- Nút thao tác -->

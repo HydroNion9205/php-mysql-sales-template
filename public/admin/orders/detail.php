@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Chi tiết đơn hàng';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/format.php';
 
 $orderID = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -311,12 +312,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     </p>
                     <p>
                         <strong>Tổng tiền:</strong>
-                        <?= number_format(
-                            (float) $order['TotalAmount'],
-                            0,
-                            ',',
-                            '.'
-                        ) ?> đ
+                        <?= format_price($order['TotalAmount']) ?>
                     </p>
                     <p>
                         <strong>Người giao hàng:</strong>
@@ -470,23 +466,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                 <?= htmlspecialchars($item['ProductName']) ?>
                             </td>
                             <td class="text-end">
-                                <?= number_format(
-                                    (float) $item['UnitPrice'],
-                                    0,
-                                    ',',
-                                    '.'
-                                ) ?> đ
+                                <?= format_price($item['UnitPrice']) ?>
                             </td>
                             <td class="text-end">
                                 <?= (int) $item['Quantity'] ?>
                             </td>
                             <td class="text-end">
-                                <?= number_format(
-                                    $subtotal,
-                                    0,
-                                    ',',
-                                    '.'
-                                ) ?> đ
+                                <?= format_price($subtotal) ?>
                             </td>
                         </tr>
                     <?php endwhile; ?>
@@ -497,12 +483,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                 Tổng cộng
                             </th>
                             <th class="text-end">
-                                <?= number_format(
-                                    (float) $order['TotalAmount'],
-                                    0,
-                                    ',',
-                                    '.'
-                                ) ?> đ
+                                <?= format_price($order['TotalAmount']) ?>
                             </th>
                         </tr>
                     </tfoot>

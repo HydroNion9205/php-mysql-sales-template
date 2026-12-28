@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/cart.php';
+require_once '/var/www/src/includes/format.php';
 
 $productID = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -174,7 +175,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             </p>
 
             <p class="fs-3 fw-bold">
-                <?= number_format((float) $product['Price'], 0, ',', '.') ?> đ
+                <?= format_price($product['Price']) ?>
             </p>
 
             <hr>

@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/format.php';
 
 $pageTitle = 'Đặt hàng thành công';
 
@@ -135,13 +136,13 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     <?= htmlspecialchars($item['ProductName']) ?>
                                 </td>
                                 <td class="text-end">
-                                    <?= number_format((float) $item['UnitPrice'], 0, ',', '.') ?> đ
+                                    <?= format_price($item['UnitPrice']) ?>
                                 </td>
                                 <td class="text-center">
                                     <?= (int) $item['Quantity'] ?>
                                 </td>
                                 <td class="text-end">
-                                    <?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ
+                                    <?= format_price($item['Subtotal']) ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -152,7 +153,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 Tổng cộng
                             </th>
                             <th class="text-end">
-                                <?= number_format((float) $order['TotalAmount'], 0, ',', '.') ?> đ
+                                <?= format_price($order['TotalAmount']) ?>
                             </th>
                         </tr>
                     </tfoot>

@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/format.php';
 
 $pageTitle = 'Đặt hàng';
 $cart = $_SESSION['cart'] ?? [];
@@ -233,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
             if (($_POST['expected_total'] ?? '') !== number_format($orderTotal, 2, '.', '')) {
                 throw new Exception(
                     'Giá hoặc sản phẩm trong giỏ vừa thay đổi nên đơn hàng chưa được đặt.'
-                    . ' Tổng tiền mới là ' . number_format($orderTotal, 0, ',', '.') . ' đ.'
+                    . ' Tổng tiền mới là ' . format_price($orderTotal) . '.'
                     . ' Vui lòng kiểm tra lại rồi bấm "Xác nhận đặt hàng".'
                 );
             }
@@ -505,11 +506,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 <div class="small text-muted">
                                     <?= (int) $item['Quantity'] ?>
                                     ×
-                                    <?= number_format((float) $item['Price'], 0, ',', '.') ?> đ
+                                    <?= format_price($item['Price']) ?>
                                 </div>
                             </div>
                             <div>
-                                <?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ
+                                <?= format_price($item['Subtotal']) ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -517,7 +518,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     <div class="d-flex justify-content-between fw-bold fs-5 pt-3">
                         <span>Tổng cộng</span>
                         <span>
-                            <?= number_format((float) $total, 0, ',', '.') ?> đ
+                            <?= format_price($total) ?>
                         </span>
                     </div>
 

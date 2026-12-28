@@ -2,6 +2,7 @@
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/format.php';
 
 $pageTitle = 'Quản trị hệ thống';
 
@@ -31,7 +32,7 @@ $cards = [
     ['Sắp hết hàng (≤ 5)', number_format((int) $stats['LowStockCount']), '/admin/products/'],
     ['Đơn hàng', number_format((int) $stats['OrderCount']), '/admin/orders/'],
     ['Đơn chờ xử lý', number_format((int) $stats['PendingCount']), '/admin/orders/'],
-    ['Doanh thu (trừ đơn hủy)', number_format((float) $stats['Revenue'], 0, ',', '.') . ' đ', '/admin/orders/'],
+    ['Doanh thu (trừ đơn hủy)', format_price($stats['Revenue']), '/admin/orders/'],
 ];
 ?>
 
@@ -63,7 +64,7 @@ $cards = [
                     <td><a href="/admin/orders/detail.php?id=<?= (int) $order['OrderID'] ?>">#<?= (int) $order['OrderID'] ?></a></td>
                     <td><?= htmlspecialchars(format_order_date($order['OrderDate'])) ?></td>
                     <td><?= htmlspecialchars($order['CustomerName']) ?></td>
-                    <td class="text-end"><?= number_format((float) $order['TotalAmount'], 0, ',', '.') ?> đ</td>
+                    <td class="text-end"><?= format_price($order['TotalAmount']) ?></td>
                     <td><?= htmlspecialchars(order_status_label($order['Status'])) ?></td>
                 </tr>
             <?php endwhile; ?>

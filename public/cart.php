@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/cart.php';
+require_once '/var/www/src/includes/format.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Nút "Tiến hành đặt hàng" cũng lưu số lượng đang nhập trước khi chuyển trang
@@ -243,7 +244,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     </div>
                                 </td>
                                 <td class="text-end" data-label="Đơn giá">
-                                    <?= number_format((float) $item['Price'], 0, ',', '.') ?> đ
+                                    <?= format_price($item['Price']) ?>
                                 </td>
                                 <td class="text-center" data-label="Số lượng">
                                     <input
@@ -258,7 +259,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     >
                                 </td>
                                 <td class="text-end fw-bold" data-label="Thành tiền">
-                                    <?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ
+                                    <?= format_price($item['Subtotal']) ?>
                                 </td>
                                 <td class="text-center">
                                     <button
@@ -280,7 +281,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 Tổng cộng
                             </th>
                             <th class="text-end fs-5">
-                                <?= number_format($totalAmount, 0, ',', '.') ?> đ
+                                <?= format_price($totalAmount) ?>
                             </th>
                             <th></th>
                         </tr>

@@ -63,7 +63,8 @@ const errorElement = document.getElementById('error-message');
 const productListElement = document.getElementById('product-list');
 
 function formatPrice(price) {
-    return Number(price).toLocaleString('vi-VN') + ' đ';
+    // Cùng cách hiển thị với hàm format_price() trong PHP
+    return Number(price).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + '\u00a0đ';
 }
 
 function escapeHtml(value) {

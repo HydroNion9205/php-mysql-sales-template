@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý đơn hàng';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/format.php';
 
 $sql = "
     SELECT
@@ -66,12 +67,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <?= htmlspecialchars($order['Phone'] ?? '') ?>
                     </td>
                     <td class="text-end">
-                        <?= number_format(
-                            (float) $order['TotalAmount'],
-                            0,
-                            ',',
-                            '.'
-                        ) ?> đ
+                        <?= format_price($order['TotalAmount']) ?>
                     </td>
                     <td>
                         <?php

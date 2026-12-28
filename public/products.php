@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/search.php';
+require_once '/var/www/src/includes/format.php';
 
 // 1. Lấy danh sách danh mục cho bộ lọc
 $sqlCategories = "
@@ -318,7 +319,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             </div>
 
                             <p class="fw-bold fs-5 mb-3">
-                                <?= number_format((float) $product['Price'], 0, ',', '.') ?> đ
+                                <?= format_price($product['Price']) ?>
                             </p>
 
                             <a
