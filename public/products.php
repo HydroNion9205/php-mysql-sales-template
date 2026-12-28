@@ -61,7 +61,7 @@ if ($categoryID > 0) {
 if ($keyword !== '') {
     $sqlCount .= "
         AND (
-            p.ProductName LIKE ?
+            p.ProductName LIKE ? COLLATE " . SEARCH_COLLATION . "
             OR p.ProductCode LIKE ?
         )
     ";
@@ -139,7 +139,7 @@ if ($categoryID > 0) {
 if ($keyword !== '') {
     $sql .= "
         AND (
-            p.ProductName LIKE ?
+            p.ProductName LIKE ? COLLATE " . SEARCH_COLLATION . "
             OR p.ProductCode LIKE ?
         )
     ";

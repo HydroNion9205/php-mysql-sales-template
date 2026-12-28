@@ -28,7 +28,7 @@ $sql = "
 ";
 
 if ($keyword !== '') {
-    $sql .= " AND ( p.ProductName LIKE ? OR p.ProductCode LIKE ? ) ";
+    $sql .= " AND ( p.ProductName LIKE ? COLLATE " . SEARCH_COLLATION . " OR p.ProductCode LIKE ? ) ";
 }
 
 if ($categoryID > 0) {
