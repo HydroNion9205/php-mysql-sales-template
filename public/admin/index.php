@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/order.php';
 
 $pageTitle = 'Quản trị hệ thống';
 
@@ -60,10 +61,10 @@ $cards = [
             <?php while ($order = $latestOrders->fetch_assoc()): ?>
                 <tr>
                     <td><a href="/admin/orders/detail.php?id=<?= (int) $order['OrderID'] ?>">#<?= (int) $order['OrderID'] ?></a></td>
-                    <td><?= htmlspecialchars($order['OrderDate']) ?></td>
+                    <td><?= htmlspecialchars(format_order_date($order['OrderDate'])) ?></td>
                     <td><?= htmlspecialchars($order['CustomerName']) ?></td>
                     <td class="text-end"><?= number_format((float) $order['TotalAmount'], 0, ',', '.') ?> đ</td>
-                    <td><?= htmlspecialchars($order['Status']) ?></td>
+                    <td><?= htmlspecialchars(order_status_label($order['Status'])) ?></td>
                 </tr>
             <?php endwhile; ?>
             </tbody>

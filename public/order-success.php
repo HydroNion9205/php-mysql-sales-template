@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/order.php';
 
 $pageTitle = 'Đặt hàng thành công';
 
@@ -101,11 +102,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             </p>
             <p>
                 <strong>Ngày đặt:</strong>
-                <?= htmlspecialchars($order['OrderDate']) ?>
+                <?= htmlspecialchars(format_order_date($order['OrderDate'])) ?>
             </p>
             <p class="mb-0">
                 <strong>Trạng thái:</strong>
-                <?= htmlspecialchars($order['Status']) ?>
+                <?= htmlspecialchars(order_status_label($order['Status'])) ?>
             </p>
         </div>
     </div>

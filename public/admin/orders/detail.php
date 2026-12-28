@@ -2,6 +2,7 @@
 require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Chi tiết đơn hàng';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/order.php';
 
 $orderID = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -302,11 +303,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     </p>
                     <p>
                         <strong>Ngày đặt:</strong>
-                        <?= htmlspecialchars($order['OrderDate']) ?>
+                        <?= htmlspecialchars(format_order_date($order['OrderDate'])) ?>
                     </p>
                     <p>
                         <strong>Trạng thái:</strong>
-                        <?= htmlspecialchars($order['Status']) ?>
+                        <?= htmlspecialchars(order_status_label($order['Status'])) ?>
                     </p>
                     <p>
                         <strong>Tổng tiền:</strong>
@@ -378,7 +379,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                                     </option>
                                     <?php foreach ($nextStatuses as $status): ?>
                                         <option value="<?= htmlspecialchars($status) ?>">
-                                            <?= htmlspecialchars($status) ?>
+                                            <?= htmlspecialchars(order_status_label($status)) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>

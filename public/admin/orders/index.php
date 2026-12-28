@@ -2,6 +2,7 @@
 require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý đơn hàng';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/order.php';
 
 $sql = "
     SELECT
@@ -56,7 +57,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         #<?= (int) $order['OrderID'] ?>
                     </td>
                     <td>
-                        <?= htmlspecialchars($order['OrderDate']) ?>
+                        <?= htmlspecialchars(format_order_date($order['OrderDate'])) ?>
                     </td>
                     <td>
                         <?= htmlspecialchars($order['CustomerName']) ?>
@@ -85,7 +86,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         };
                         ?>
                         <span class="badge <?= $badgeClass ?>">
-                            <?= htmlspecialchars($status) ?>
+                            <?= htmlspecialchars(order_status_label($status)) ?>
                         </span>
                     </td>
                     <td>
