@@ -114,6 +114,7 @@ $sql = "
         p.ProductCode,
         p.ProductName,
         p.Price,
+        p.StockQuantity,
         c.CategoryName,
         (
             SELECT pi.ImageFile
@@ -309,6 +310,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             <p class="text-muted small">
                                 Mã sản phẩm: <?= htmlspecialchars($product['ProductCode']) ?>
                             </p>
+
+                            <?php $inStock = (int) $product['StockQuantity'] > 0; ?>
+                            <div class="product-stock<?= $inStock ? '' : ' out-of-stock' ?>">
+                                <span class="stock-indicator"></span>
+                                <span><?= $inStock ? 'Còn ' . (int) $product['StockQuantity'] . ' sản phẩm' : 'Hết hàng' ?></span>
+                            </div>
 
                             <p class="fw-bold fs-5 mb-3">
                                 <?= number_format((float) $product['Price'], 0, ',', '.') ?> đ

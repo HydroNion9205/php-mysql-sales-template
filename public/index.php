@@ -283,9 +283,10 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         </a>
                                     </h3>
 
-                                    <div class="product-stock">
+                                    <?php $inStock = (int) $product['StockQuantity'] > 0; ?>
+                                    <div class="product-stock<?= $inStock ? '' : ' out-of-stock' ?>">
                                         <span class="stock-indicator"></span>
-                                        <span>Còn <?= (int) $product['StockQuantity'] ?> sản phẩm</span>
+                                        <span><?= $inStock ? 'Còn ' . (int) $product['StockQuantity'] . ' sản phẩm' : 'Hết hàng' ?></span>
                                     </div>
 
                                     <div class="product-price">
@@ -304,7 +305,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                                 name="add_to_cart"
                                                 class="btn btn-add-cart w-100"
                                                 title="Thêm ngay vào giỏ hàng"
-                                                <?= ((int)$product['StockQuantity'] <= 0) ? 'disabled' : '' ?>
+                                                <?= $inStock ? '' : 'disabled' ?>
                                             >
                                                 <i class="bi bi-cart-plus"></i>
                                                 <span>Thêm vào giỏ</span>

@@ -80,6 +80,9 @@ function createProductCard(product) {
     const productName = escapeHtml(product.name);
     const productCode = escapeHtml(product.code);
     const categoryName = escapeHtml(product.category);
+    const stockHtml = product.stock > 0
+        ? `Tồn kho: ${product.stock}`
+        : '<span class="text-danger">Hết hàng</span>';
     const imageUrl = product.image
         ? '/uploads/products/' + encodeURIComponent(product.image)
         : '';
@@ -119,7 +122,7 @@ function createProductCard(product) {
                         ${formatPrice(product.price)}
                     </div>
                     <div class="mb-3">
-                        Tồn kho: ${product.stock}
+                        ${stockHtml}
                     </div>
                     <a
                         href="/product-detail.php?id=${product.id}"

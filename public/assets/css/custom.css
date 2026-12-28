@@ -451,6 +451,15 @@ a:hover {
     display: inline-block;
 }
 
+.product-stock.out-of-stock {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.out-of-stock .stock-indicator {
+    background: #dc2626;
+}
+
 .product-price {
     font-size: 1.15rem;
     font-weight: 800;
