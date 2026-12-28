@@ -18,6 +18,9 @@ $sqlOrder = "
         o.OrderDate,
         o.TotalAmount,
         o.Status,
+        o.ShipperID,
+        s.ShipperName,
+        s.Phone AS ShipperPhone,
         c.CustomerName,
         c.ContactName,
         COALESCE(o.ShippingPhone, c.Phone) AS Phone,
@@ -25,12 +28,10 @@ $sqlOrder = "
         c.City,
         c.PostalCode,
         c.Country
-    FROM
-        orders AS o,
-        customers AS c
-    WHERE
-        o.CustomerID = c.CustomerID
-        AND o.OrderID = ?
+    FROM orders AS o
+    INNER JOIN customers AS c ON c.CustomerID = o.CustomerID
+    LEFT JOIN shippers AS s ON s.ShipperID = o.ShipperID
+    WHERE o.OrderID = ?
 ";
 
 $stmtOrder = $conn->prepare($sqlOrder);
@@ -187,6 +188,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 }
 
 /*
+ * Xử lý gán người giao hàng. Bỏ trống nghĩa là bỏ gán.
+ */
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && isset($_POST['assign_shipper'])) {
+    $shipperInput = $_POST['shipper_id'] ?? '';
+    $shipperID = $shipperInput === '' ? null : (int) $shipperInput;
+
+    // Điều kiện trạng thái nằm trong câu UPDATE để không sửa đơn vừa kết thúc
+    $sqlAssign = "
+        UPDATE orders
+        SET ShipperID = ?
+        WHERE OrderID = ?
+          AND Status NOT IN ('Completed', 'Cancelled')
+    ";
+
+    if (empty($allowedTransitions[$order['Status']])) {
+        $errorMessage = 'Đơn hàng đã kết thúc nên không thể đổi người giao hàng.';
+    } else {
+        try {
+            $stmtAssign = $conn->prepare($sqlAssign);
+            $stmtAssign->bind_param('ii', $shipperID, $orderID);
+            $stmtAssign->execute();
+            $stmtAssign->close();
+
+            $_SESSION['flash_success'] = 'Đã cập nhật người giao hàng.';
+            header('Location: /admin/orders/detail.php?id=' . $orderID);
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            // 1452: người giao hàng vừa bị xóa hoặc không tồn tại (khóa ngoại)
+            $errorMessage = $e->getCode() === 1452
+                ? 'Người giao hàng không tồn tại. Vui lòng chọn lại.'
+                : 'Không thể cập nhật người giao hàng do lỗi cơ sở dữ liệu.';
+        }
+    }
+}
+
+/*
  * Sau POST, đọc lại thông tin đơn hàng
  * để giao diện luôn phản ánh dữ liệu hiện tại.
  */
@@ -197,6 +235,8 @@ $orderResult = $stmtOrder->get_result();
 $order = $orderResult->fetch_assoc();
 $orderResult->free();
 $stmtOrder->close();
+
+$shippers = $conn->query('SELECT ShipperID, ShipperName FROM shippers ORDER BY ShipperName');
 
 /*
  * Đọc chi tiết sản phẩm trong đơn hàng.
@@ -236,6 +276,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </a>
     </div>
 
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($_SESSION['flash_success']) ?></div>
+        <?php unset($_SESSION['flash_success']); ?>
+    <?php endif; ?>
+
     <?php if (!empty($errorMessage)): ?>
         <div class="alert alert-danger">
             <?= htmlspecialchars($errorMessage) ?>
@@ -270,12 +315,50 @@ require_once '/var/www/src/includes/admin/navbar.php';
                             '.'
                         ) ?> đ
                     </p>
+                    <p>
+                        <strong>Người giao hàng:</strong>
+                        <?php if ($order['ShipperID'] === null): ?>
+                            <span class="text-muted">Chưa gán</span>
+                        <?php else: ?>
+                            <?= htmlspecialchars($order['ShipperName']) ?>
+                            <?php if (!empty($order['ShipperPhone'])): ?>
+                                (<?= htmlspecialchars($order['ShipperPhone']) ?>)
+                            <?php endif; ?>
+                        <?php endif; ?>
+                    </p>
 
                     <?php
                     $nextStatuses = $allowedTransitions[$order['Status']] ?? [];
                     ?>
                     <?php if (!empty($nextStatuses)): ?>
                         <hr>
+                        <form method="post" class="mb-4">
+                            <?= csrf_field() ?>
+                            <label for="shipperId" class="form-label">
+                                Gán người giao hàng
+                            </label>
+                            <div class="input-group">
+                                <select name="shipper_id" id="shipperId" class="form-select">
+                                    <option value="">-- Chưa gán --</option>
+                                    <?php while ($shipper = $shippers->fetch_assoc()): ?>
+                                        <option
+                                            value="<?= (int) $shipper['ShipperID'] ?>"
+                                            <?= (int) $shipper['ShipperID'] === (int) $order['ShipperID'] ? 'selected' : '' ?>
+                                        >
+                                            <?= htmlspecialchars($shipper['ShipperName']) ?>
+                                        </option>
+                                    <?php endwhile; ?>
+                                </select>
+                                <button
+                                    type="submit"
+                                    name="assign_shipper"
+                                    class="btn btn-outline-primary"
+                                >
+                                    Lưu
+                                </button>
+                            </div>
+                        </form>
+
                         <form method="post">
                             <?= csrf_field() ?>
                             <div class="mb-3">
