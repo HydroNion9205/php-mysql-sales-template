@@ -36,6 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage =
             'Vui lòng nhập đầy đủ thông tin bắt buộc.';
 
+    } elseif (mb_strlen($customerName) > 100) {
+
+        $errorMessage =
+            'Họ và tên tối đa 100 ký tự.';
+
     } elseif (!filter_var(
         $email,
         FILTER_VALIDATE_EMAIL
@@ -184,6 +189,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         class="form-control"
                         id="customer_name"
                         name="customer_name"
+                        maxlength="100"
                         value="<?= htmlspecialchars(
                             $customerName
                         ) ?>"
@@ -223,6 +229,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         class="form-control"
                         id="email"
                         name="email"
+                        maxlength="254"
                         value="<?= htmlspecialchars($email) ?>"
                         required
                     >
