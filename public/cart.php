@@ -3,7 +3,8 @@ require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['update_cart'])) {
+    // Nút "Tiến hành đặt hàng" cũng lưu số lượng đang nhập trước khi chuyển trang
+    if (isset($_POST['update_cart']) || isset($_POST['checkout'])) {
         $quantities = $_POST['quantities'] ?? [];
         if (!is_array($quantities)) {
             $quantities = [];
@@ -49,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['cart'][$productID] = min($quantity, $stockQuantity);
         }
 
-        header('Location: /cart.php');
+        header('Location: ' . (isset($_POST['checkout']) ? '/checkout.php' : '/cart.php'));
         exit;
     }
 
@@ -158,7 +159,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             Tiếp tục mua hàng
         </a>
     <?php else: ?>
-        <form method="post" action="/cart.php">
+        <form method="post" action="/cart.php" id="cart-form">
             <?= csrf_field() ?>
             <!--
                 Nút submit mặc định: khi nhấn Enter trong ô số lượng, trình duyệt dùng nút submit
@@ -260,9 +261,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <a href="/products.php" class="btn btn-outline-secondary">
                 Tiếp tục mua hàng
             </a>
-            <a href="/checkout.php" class="btn btn-success">
+            <button type="submit" form="cart-form" name="checkout" class="btn btn-success">
                 Tiến hành đặt hàng
-            </a>
+            </button>
         </div>
     <?php endif; ?>
 </main>
