@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+<nav class="navbar navbar-expand-xl bg-dark navbar-dark">
     <div class="container">
         <a class="navbar-brand" href="/admin/">Sales Management</a>
 
@@ -27,6 +27,12 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/admin/products/">
                         Sản phẩm
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/suppliers/">
+                        Nhà cung cấp
                     </a>
                 </li>
 
