@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryName = trim($_POST['category_name'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
-    $errorMessage = category_input_error($conn, $categoryName, $categoryId);
+    $errorMessage = category_input_error($conn, $categoryName, $description, $categoryId);
 
     if ($errorMessage === '') {
         $stmt = $conn->prepare('UPDATE categories SET CategoryName = ?, Description = ? WHERE CategoryID = ?');
