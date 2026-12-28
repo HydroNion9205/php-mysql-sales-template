@@ -15,6 +15,17 @@ function normalize_phone(string $phone): ?string
 }
 
 /*
+ * Như normalize_phone() nhưng nhận thêm số tổng đài 1800 và 1900,
+ * dùng cho đơn vị giao hàng và nhà cung cấp.
+ */
+function normalize_business_phone(string $phone): ?string
+{
+    $hotline = preg_replace('/[\s.\-()]+/', '', $phone);
+
+    return preg_match('/^1[89]00\d{4,6}$/D', $hotline) ? $hotline : normalize_phone($phone);
+}
+
+/*
  * Kiểm tra dữ liệu sản phẩm có vừa với các cột trong bảng products không.
  * Trả về thông báo lỗi, hoặc chuỗi rỗng nếu hợp lệ.
  */
