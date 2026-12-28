@@ -172,6 +172,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
             </form>
 
+            <p class="small text-center mt-3 mb-0">
+                Quên mật khẩu? Gọi hotline <a href="tel:19006868">1900 6868</a>
+                để được cấp mật khẩu mới.
+            </p>
+
         </div>
 
     </div>

@@ -6,6 +6,7 @@ $navItems = [
     '/admin/products/'   => 'Sản phẩm',
     '/admin/suppliers/'  => 'Nhà cung cấp',
     '/admin/shippers/'   => 'Người giao hàng',
+    '/admin/customers/'  => 'Khách hàng',
     '/admin/orders/'     => 'Đơn hàng'
 ];
 $navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
@@ -27,7 +28,7 @@ $navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
         </button>
 
         <div class="collapse navbar-collapse" id="adminNavbar">
-            <ul class="navbar-nav me-auto">
+            <ul class="navbar-nav me-auto small">
                 <?php foreach ($navItems as $navPath => $navLabel): ?>
                     <li class="nav-item">
                         <a
