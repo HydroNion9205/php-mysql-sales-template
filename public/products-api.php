@@ -11,7 +11,15 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         Sản phẩm từ REST API
     </h1>
 
-    <form id="filter-form" class="row g-3 mb-4">
+    <noscript>
+        <div class="alert alert-warning">
+            Trang này cần JavaScript để tải sản phẩm. Bạn hãy bật JavaScript trong trình duyệt
+            hoặc xem tại <a href="/products.php" class="alert-link">trang sản phẩm</a>.
+        </div>
+    </noscript>
+
+    <!-- Khi tắt JavaScript, form gửi sang trang sản phẩm để vẫn tìm kiếm được -->
+    <form id="filter-form" method="get" action="/products.php" class="row g-3 mb-4">
         <div class="col-md-6">
             <label for="keyword" class="form-label">
                 Từ khóa
@@ -19,6 +27,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <input
                 type="text"
                 id="keyword"
+                name="keyword"
                 class="form-control"
                 placeholder="Tên hoặc mã sản phẩm"
             >
@@ -28,7 +37,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <label for="category" class="form-label">
                 Danh mục
             </label>
-            <select id="category" class="form-select">
+            <select id="category" name="category" class="form-select">
                 <option value="">
                     Tất cả danh mục
                 </option>
