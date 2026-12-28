@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Sửa sản phẩm';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/admin/product_images.php';
 
 $error = '';
 
@@ -148,158 +149,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // 2. Nhánh xử lý: Thêm ảnh mới (add_images)
     // -------------------------------------------------------------------------
     elseif (isset($_POST['add_images'])) {
-        $files = $_FILES['product_images'] ?? null;
+        try {
+            $newImages = read_uploaded_images($_FILES['product_images'] ?? null);
 
-        if (
-            !$files
-            || !isset($files['name'])
-            || !is_array($files['name'])
-        ) {
-            $error = 'Vui lòng chọn ít nhất một ảnh.';
-        } else {
-            $maxSize = 2 * 1024 * 1024; // 2 MB
-            $extensionMap = [
-                'image/jpeg' => 'jpg',
-                'image/png'  => 'png',
-                'image/webp' => 'webp'
-            ];
-
-            $validImages = [];
-            $fileCount = count($files['name']);
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-
-            for ($i = 0; $i < $fileCount; $i++) {
-                if ($files['error'][$i] === UPLOAD_ERR_NO_FILE) {
-                    continue;
-                }
-
-                if ($files['error'][$i] !== UPLOAD_ERR_OK) {
-                    $error = in_array($files['error'][$i], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
-                        ? 'Mỗi ảnh chỉ được có kích thước tối đa 2 MB.'
-                        : 'Có lỗi xảy ra khi upload ảnh.';
-                    break;
-                }
-
-                if ($files['size'][$i] > $maxSize) {
-                    $error = 'Mỗi ảnh chỉ được có kích thước tối đa 2 MB.';
-                    break;
-                }
-
-                $mimeType = $finfo->file($files['tmp_name'][$i]);
-
-                if (!isset($extensionMap[$mimeType])) {
-                    $error = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.';
-                    break;
-                }
-
-                $extension = $extensionMap[$mimeType];
-                $fileName = 'product-' . bin2hex(random_bytes(8)) . '.' . $extension;
-
-                $validImages[] = [
-                    'tmp_name'  => $files['tmp_name'][$i],
-                    'file_name' => $fileName
-                ];
+            if (count($newImages) === 0) {
+                throw new RuntimeException('Vui lòng chọn ít nhất một ảnh.');
             }
 
-            if (!$error && count($validImages) === 0) {
-                $error = 'Vui lòng chọn ít nhất một ảnh.';
-            }
+            $conn->begin_transaction();
+            add_product_images($conn, $productID, $product['ProductName'], $newImages);
+            $conn->commit();
 
-            if (!$error) {
-                // Xác định số lượng ảnh hiện có và SortOrder tiếp theo
-                $sqlImageState = "
-                    SELECT
-                        COUNT(*) AS ImageCount,
-                        COALESCE(MAX(SortOrder), 0) AS MaxSortOrder
-                    FROM product_images
-                    WHERE ProductID = ?
-                ";
-                $stmtImageState = $conn->prepare($sqlImageState);
-                $stmtImageState->bind_param('i', $productID);
-                $stmtImageState->execute();
-                $imageState = $stmtImageState->get_result()->fetch_assoc();
-                $stmtImageState->close();
-
-                $imageCount = (int) $imageState['ImageCount'];
-                $nextSortOrder = (int) $imageState['MaxSortOrder'] + 1;
-
-                // Giữ cùng quy tắc với trang thêm sản phẩm: tối đa 4 ảnh
-                if ($imageCount + count($validImages) > 4) {
-                    $error = 'Mỗi sản phẩm chỉ được có tối đa 4 ảnh (hiện có '
-                        . $imageCount . ' ảnh).';
-                }
-            }
-
-            if (!$error) {
-
-                $movedFiles = [];
-
-                try {
-                    $conn->begin_transaction();
-
-                    $sqlInsertImage = "
-                        INSERT INTO product_images
-                        (
-                            ProductID,
-                            ImageFile,
-                            AltText,
-                            IsPrimary,
-                            SortOrder
-                        )
-                        VALUES (?, ?, ?, ?, ?)
-                    ";
-                    $stmtInsertImage = $conn->prepare($sqlInsertImage);
-
-                    foreach ($validImages as $index => $image) {
-                        $destination = '/var/www/html/uploads/products/' . $image['file_name'];
-
-                        if (!move_uploaded_file($image['tmp_name'], $destination)) {
-                            throw new Exception('Không thể lưu một trong các ảnh.');
-                        }
-
-                        $movedFiles[] = $destination;
-
-                        // Quy tắc: Nếu sản phẩm chưa có ảnh nào thì ảnh mới đầu tiên là ảnh chính
-                        $isPrimary = ($imageCount === 0 && $index === 0) ? 1 : 0;
-                        $sortOrder = $nextSortOrder + $index;
-                        $altText = $product['ProductName'] . (
-                            $isPrimary === 1
-                                ? ' - ảnh chính'
-                                : ' - ảnh ' . $sortOrder
-                        );
-                        $altText = mb_substr($altText, 0, 255);
-
-                        $stmtInsertImage->bind_param(
-                            'issii',
-                            $productID,
-                            $image['file_name'],
-                            $altText,
-                            $isPrimary,
-                            $sortOrder
-                        );
-
-                        if (!$stmtInsertImage->execute()) {
-                            throw new Exception('Không thể lưu thông tin ảnh.');
-                        }
-                    }
-
-                    $stmtInsertImage->close();
-                    $conn->commit();
-
-                    header('Location: /admin/products/edit.php?id=' . $productID . '&images_added=1');
-                    exit;
-
-                } catch (Throwable $e) {
-                    $conn->rollback();
-                    // Dọn dẹp file vật lý nếu transaction CSDL thất bại
-                    foreach ($movedFiles as $movedFile) {
-                        if (file_exists($movedFile)) {
-                            unlink($movedFile);
-                        }
-                    }
-                    $error = $e->getMessage();
-                }
-            }
+            header('Location: /admin/products/edit.php?id=' . $productID . '&images_added=1');
+            exit;
+        } catch (Throwable $e) {
+            $conn->rollback();
+            $error = $e->getMessage();
         }
     }
 
@@ -399,6 +264,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ";
 
             try {
+                // Ảnh đang chọn trong form cũng được lưu cùng lúc với thông tin sản phẩm
+                $newImages = read_uploaded_images($_FILES['product_images'] ?? null);
+
+                $conn->begin_transaction();
                 $stmt = $conn->prepare($sql);
                 $stmt->bind_param(
                     'ssssdiiiii',
@@ -417,10 +286,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute();
                 $stmt->close();
 
-                $_SESSION['flash_success'] = 'Đã cập nhật sản phẩm.';
+                if (count($newImages) > 0) {
+                    add_product_images($conn, $productID, $productName, $newImages);
+                }
+                $conn->commit();
+
+                $_SESSION['flash_success'] = count($newImages) > 0
+                    ? 'Đã cập nhật sản phẩm và thêm ' . count($newImages) . ' ảnh.'
+                    : 'Đã cập nhật sản phẩm.';
                 header('Location: /admin/products/');
                 exit;
             } catch (mysqli_sql_exception $e) {
+                $conn->rollback();
+
                 if ($e->getCode() === 1062) {
                     $error = "Mã sản phẩm '" . $productCode . "' đã tồn tại. Vui lòng chọn mã khác.";
                 } elseif ($e->getCode() === 1452) {
@@ -428,7 +306,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $error = 'Không thể cập nhật sản phẩm.';
                 }
+            } catch (RuntimeException $e) {
+                $conn->rollback();
+                $error = $e->getMessage();
             }
+        }
+
+        // Trình duyệt không giữ lại file đã chọn khi form báo lỗi
+        if ($error !== '' && !empty($_FILES['product_images']['name'][0])) {
+            $error .= ' Ảnh vừa chọn chưa được lưu, vui lòng chọn lại.';
         }
     }
 }
