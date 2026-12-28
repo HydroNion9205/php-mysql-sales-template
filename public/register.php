@@ -54,7 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $errorMessage = PHONE_ERROR_MESSAGE;
 
-    } elseif (strlen($password) < 6) {
+    } elseif (preg_match('/^\s+$/u', $password)) {
+
+        $errorMessage =
+            'Mật khẩu không được chỉ gồm khoảng trắng.';
+
+    } elseif (mb_strlen($password) < 6) {
 
         $errorMessage =
             'Mật khẩu phải có ít nhất 6 ký tự.';
