@@ -29,9 +29,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
 $cards = [
     ['Sản phẩm', number_format((int) $stats['ProductCount']), '/admin/products/'],
-    ['Sắp hết hàng (≤ 5)', number_format((int) $stats['LowStockCount']), '/admin/products/'],
+    ['Sắp hết hàng (≤ 5)', number_format((int) $stats['LowStockCount']), '/admin/products/?status=low-stock'],
     ['Đơn hàng', number_format((int) $stats['OrderCount']), '/admin/orders/'],
-    ['Đơn chờ xử lý', number_format((int) $stats['PendingCount']), '/admin/orders/'],
+    ['Đơn chờ xử lý', number_format((int) $stats['PendingCount']), '/admin/orders/?status=Pending'],
     ['Doanh thu (trừ đơn hủy)', format_price($stats['Revenue']), '/admin/orders/'],
 ];
 ?>

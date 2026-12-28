@@ -3,6 +3,7 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Sửa sản phẩm';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/pagination.php';
 require_once '/var/www/src/includes/admin/product_images.php';
 
 $error = '';
@@ -322,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash_success'] = count($newImages) > 0
                     ? 'Đã cập nhật sản phẩm và thêm ' . count($newImages) . ' ảnh.'
                     : 'Đã cập nhật sản phẩm.';
-                header('Location: /admin/products/');
+                header('Location: ' . list_url('/admin/products/'));
                 exit;
             } catch (mysqli_sql_exception $e) {
                 $conn->rollback();
@@ -644,7 +645,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <hr class="my-4">
 
         <button type="submit" class="btn btn-warning">Cập nhật sản phẩm</button>
-        <a href="/admin/products/" class="btn btn-secondary">Hủy</a>
+        <a href="<?= htmlspecialchars(list_url('/admin/products/')) ?>" class="btn btn-secondary">Hủy</a>
     </form>
 </div>
 

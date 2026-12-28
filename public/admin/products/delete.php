@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/pagination.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /admin/products/');
@@ -53,5 +54,5 @@ try {
 }
 
 $conn->close();
-header('Location: /admin/products/');
+header('Location: ' . list_url('/admin/products/'));
 exit;

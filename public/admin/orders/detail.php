@@ -4,6 +4,7 @@ $pageTitle = 'Chi tiết đơn hàng';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/order.php';
 require_once '/var/www/src/includes/format.php';
+require_once '/var/www/src/includes/pagination.php';
 
 $orderID = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -275,7 +276,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <h2>
             Chi tiết đơn hàng #<?= (int) $order['OrderID'] ?>
         </h2>
-        <a href="/admin/orders/" class="btn btn-outline-secondary">
+        <a href="<?= htmlspecialchars(list_url('/admin/orders/')) ?>" class="btn btn-outline-secondary">
             Quay lại
         </a>
     </div>

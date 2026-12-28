@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/pagination.php';
 
 /*
  * Tạo mật khẩu tạm dễ đọc qua điện thoại:
@@ -88,7 +89,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 đổi mật khẩu trong trang Tài khoản của tôi sau khi đăng nhập.
             </p>
         </div>
-        <a href="/admin/customers/" class="btn btn-secondary">Về danh sách khách hàng</a>
+        <a href="<?= htmlspecialchars(list_url('/admin/customers/')) ?>" class="btn btn-secondary">Về danh sách khách hàng</a>
     <?php else: ?>
         <div class="alert alert-warning">
             Trước khi đặt lại, hãy hỏi khách họ tên, email và số điện thoại đã đăng ký
@@ -97,7 +98,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <form method="post">
             <?= csrf_field() ?>
             <button type="submit" class="btn btn-warning">Tạo mật khẩu mới</button>
-            <a href="/admin/customers/" class="btn btn-secondary">Hủy</a>
+            <a href="<?= htmlspecialchars(list_url('/admin/customers/')) ?>" class="btn btn-secondary">Hủy</a>
         </form>
     <?php endif; ?>
 </div>

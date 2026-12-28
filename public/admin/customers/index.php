@@ -3,18 +3,29 @@ require_once '/var/www/src/includes/admin/auth.php';
 $pageTitle = 'Quản lý khách hàng';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/search.php';
-require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/pagination.php';
 
 $keyword = is_string($_GET['keyword'] ?? null) ? trim($_GET['keyword']) : '';
 
-// Số điện thoại được lưu liền nhau và bắt đầu bằng 0, nên bỏ dấu cách và +84 khi tìm
-$phoneKeyword = normalize_phone($keyword)
-    ?? (preg_replace('/[\s.\-()]+/', '', $keyword) ?: $keyword);
-
-$namePattern = like_pattern($keyword);
-$phonePattern = like_pattern($phoneKeyword);
+$filters = ['keyword' => $keyword];
 
 // Chỉ lấy khách có tài khoản, bỏ qua khách đặt hàng không đăng ký
+$conditions = "c.Role = 'customer' AND c.PasswordHash IS NOT NULL";
+$params = [];
+
+if ($keyword !== '') {
+    $conditions .= ' AND (c.CustomerName LIKE ? COLLATE ' . SEARCH_COLLATION . ' OR c.Email LIKE ? OR c.Phone LIKE ?)';
+    $params = [like_pattern($keyword), like_pattern($keyword), phone_like_pattern($keyword)];
+}
+
+$stmt = $conn->prepare("SELECT COUNT(*) FROM customers c WHERE $conditions");
+$stmt->execute($params);
+$totalCustomers = (int) $stmt->get_result()->fetch_column();
+$stmt->close();
+
+[$page, $totalPages, $offset] = paginate($totalCustomers, ADMIN_ITEMS_PER_PAGE);
+remember_list('/admin/customers/', $filters, $page);
+
 $stmt = $conn->prepare("
     SELECT
         c.CustomerID,
@@ -23,18 +34,11 @@ $stmt = $conn->prepare("
         c.Phone,
         (SELECT COUNT(*) FROM orders o WHERE o.CustomerID = c.CustomerID) AS OrderCount
     FROM customers c
-    WHERE c.Role = 'customer'
-      AND c.PasswordHash IS NOT NULL
-      AND (
-          c.CustomerName LIKE ? COLLATE " . SEARCH_COLLATION . "
-          OR c.Email LIKE ?
-          OR c.Phone LIKE ?
-          OR ? = ''
-      )
+    WHERE $conditions
     ORDER BY c.CustomerID DESC
+    LIMIT " . ADMIN_ITEMS_PER_PAGE . " OFFSET $offset
 ");
-$stmt->bind_param('ssss', $namePattern, $namePattern, $phonePattern, $keyword);
-$stmt->execute();
+$stmt->execute($params);
 $result = $stmt->get_result();
 
 require_once '/var/www/src/includes/admin/header.php';
@@ -67,6 +71,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
             <?php endif; ?>
         </div>
     </form>
+
+    <p class="text-muted">Tìm thấy <strong><?= $totalCustomers ?></strong> khách hàng.</p>
 
     <?php if ($result->num_rows === 0): ?>
         <div class="alert alert-info">
@@ -112,6 +118,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 </tbody>
             </table>
         </div>
+        <?php render_pagination('/admin/customers/', $filters, $page, $totalPages); ?>
     <?php endif; ?>
 </div>
 

@@ -2,6 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/search.php';
+require_once '/var/www/src/includes/pagination.php';
 require_once '/var/www/src/includes/frontend/product_card.php';
 
 // Các khoảng giá để lọc: [tên hiển thị, giá từ, giá đến (không tính mức này)]
@@ -56,17 +57,7 @@ if (!is_string($sort) || !isset(SORT_OPTIONS[$sort])) {
     $sort = array_key_first(SORT_OPTIONS);
 }
 
-// 3. Cấu hình phân trang
-$itemsPerPage = 6;
-$page = isset($_GET['page'])
-    ? (int) $_GET['page']
-    : 1;
-
-if ($page < 1) {
-    $page = 1;
-}
-
-// 4. Ghép điều kiện lọc và đếm tổng số sản phẩm phù hợp (COUNT(*))
+// 3. Ghép điều kiện lọc và đếm tổng số sản phẩm phù hợp (COUNT(*))
 $conditions = 'p.CategoryID = c.CategoryID AND p.IsActive = 1';
 $paramTypes = '';
 $params = [];
@@ -110,18 +101,11 @@ $stmtCount->execute();
 $totalProducts = (int) $stmtCount->get_result()->fetch_column();
 $stmtCount->close();
 
-// 5. Tính tổng số trang và vị trí bắt đầu (OFFSET)
-$totalPages = (int) ceil(
-    $totalProducts / $itemsPerPage
-);
+// 4. Tính trang đang xem và vị trí bắt đầu (OFFSET)
+$itemsPerPage = 6;
+[$page, $totalPages, $offset] = paginate($totalProducts, $itemsPerPage);
 
-if ($totalPages > 0 && $page > $totalPages) {
-    $page = $totalPages;
-}
-
-$offset = ($page - 1) * $itemsPerPage;
-
-// 6. Xây dựng truy vấn lấy sản phẩm động với LIMIT và OFFSET
+// 5. Xây dựng truy vấn lấy sản phẩm động với LIMIT và OFFSET
 $sql = "
     SELECT
         p.ProductID,
@@ -153,14 +137,13 @@ $stmt->bind_param($paramTypes . 'ii', ...[...$params, $itemsPerPage, $offset]);
 $stmt->execute();
 $result = $stmt->get_result();
 
-// Đường dẫn tới một trang kết quả, giữ nguyên các điều kiện đang chọn
-$pageUrl = fn (int $pageNumber): string => '/products.php?' . http_build_query([
+// Các điều kiện cần giữ khi chuyển trang
+$filters = [
     'keyword' => $keyword,
     'category' => $categoryID,
     'price' => $priceRange,
-    'sort' => $sort,
-    'page' => $pageNumber
-]);
+    'sort' => $sort
+];
 
 $pageTitle = 'Sản phẩm';
 require_once '/var/www/src/includes/frontend/header.php';
@@ -281,42 +264,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <?php endwhile; ?>
         </div>
 
-        <!-- Phân trang -->
-        <?php if ($totalPages > 1): ?>
-            <nav class="mt-5" aria-label="Phân trang sản phẩm">
-                <ul class="pagination justify-content-center flex-wrap">
-                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                        <a
-                            class="page-link"
-                            href="<?= htmlspecialchars($pageUrl(max(1, $page - 1))) ?>"
-                        >
-                            &laquo; Trước
-                        </a>
-                    </li>
-
-                    <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
-                        <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
-                            <a
-                                class="page-link"
-                                href="<?= htmlspecialchars($pageUrl($pageNumber)) ?>"
-                            >
-                                <?= $pageNumber ?>
-                            </a>
-                        </li>
-                    <?php endfor; ?>
-
-                    <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                        <a
-                            class="page-link"
-                            href="<?= htmlspecialchars($pageUrl(min($totalPages, $page + 1))) ?>"
-                        >
-                            Sau &raquo;
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-        <?php endif; ?>
-
+        <?php render_pagination('/products.php', $filters, $page, $totalPages); ?>
     <?php else: ?>
         <div class="alert alert-info">
             Hiện chưa có sản phẩm nào để hiển thị.
