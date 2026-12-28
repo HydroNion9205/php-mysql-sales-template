@@ -26,6 +26,25 @@ function normalize_business_phone(string $phone): ?string
 }
 
 /*
+ * Kiểm tra mật khẩu mới, dùng cho đăng ký và đổi mật khẩu.
+ * Trả về thông báo lỗi, hoặc chuỗi rỗng nếu hợp lệ.
+ */
+function new_password_error(string $password, string $confirmPassword): string
+{
+    if (preg_match('/^\s+$/u', $password)) {
+        return 'Mật khẩu không được chỉ gồm khoảng trắng.';
+    }
+    if (mb_strlen($password) < 6) {
+        return 'Mật khẩu phải có ít nhất 6 ký tự.';
+    }
+    if ($password !== $confirmPassword) {
+        return 'Mật khẩu xác nhận không khớp.';
+    }
+
+    return '';
+}
+
+/*
  * Kiểm tra dữ liệu sản phẩm có vừa với các cột trong bảng products không.
  * Trả về thông báo lỗi, hoặc chuỗi rỗng nếu hợp lệ.
  */

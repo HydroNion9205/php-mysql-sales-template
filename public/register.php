@@ -54,20 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $errorMessage = PHONE_ERROR_MESSAGE;
 
-    } elseif (preg_match('/^\s+$/u', $password)) {
+    } elseif (($passwordError = new_password_error($password, $confirmPassword)) !== '') {
 
-        $errorMessage =
-            'Mật khẩu không được chỉ gồm khoảng trắng.';
-
-    } elseif (mb_strlen($password) < 6) {
-
-        $errorMessage =
-            'Mật khẩu phải có ít nhất 6 ký tự.';
-
-    } elseif ($password !== $confirmPassword) {
-
-        $errorMessage =
-            'Mật khẩu xác nhận không khớp.';
+        $errorMessage = $passwordError;
 
     } else {
 
