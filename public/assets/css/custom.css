@@ -596,8 +596,8 @@ a:hover {
     line-height: 1.5;
 }
 
-/* 9. Newsletter Section */
-.newsletter-card {
+/* 9. Khối mời đăng ký tài khoản */
+.signup-card {
     background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
     border-radius: var(--radius-xl);
     padding: 3rem 2rem;
@@ -606,7 +606,7 @@ a:hover {
     overflow: hidden;
 }
 
-.newsletter-card::before {
+.signup-card::before {
     content: '';
     position: absolute;
     top: -40%;
@@ -618,13 +618,13 @@ a:hover {
     pointer-events: none;
 }
 
-.newsletter-title {
+.signup-title {
     font-weight: 800;
     font-size: 1.85rem;
     margin-bottom: 0.5rem;
 }
 
-.newsletter-subtitle {
+.signup-subtitle {
     color: #cbd5e1;
     font-size: 0.95rem;
     margin-bottom: 1.5rem;

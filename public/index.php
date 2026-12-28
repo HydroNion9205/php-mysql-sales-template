@@ -116,7 +116,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             <div class="mt-3 text-start">
                                 <div class="badge bg-warning text-dark fw-bold mb-1">MỚI RA MẮT</div>
                                 <h6 class="text-white mb-0 fw-bold">Gaming & High Performance</h6>
-                                <p class="text-light small mb-0 opacity-75">Ưu đãi giảm giá tới 25% tuần này</p>
+                                <p class="text-light small mb-0 opacity-75">Màn hình, laptop và phụ kiện chơi game</p>
                             </div>
                         </div>
                     </div>
@@ -325,43 +325,34 @@ require_once '/var/www/src/includes/frontend/navbar.php';
     </section>
 
     <!-- ========================================================
-         5. SECTION KHUYẾN MÃI & ĐĂNG KÝ NHẬN TIN
+         5. SECTION MỜI ĐĂNG KÝ TÀI KHOẢN (chỉ hiện khi chưa đăng nhập)
          ======================================================== -->
-    <section class="pb-5">
-        <div class="container">
-            <div class="newsletter-card">
-                <div class="row align-items-center gy-4">
-                    <div class="col-lg-7">
-                        <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill small fw-semibold text-warning mb-2">
-                            <i class="bi bi-gift-fill"></i>
-                            <span>ƯU ĐÃI ĐỘC QUYỀN</span>
+    <?php if (!isset($_SESSION['customer_id'])): ?>
+        <section class="pb-5">
+            <div class="container">
+                <div class="signup-card">
+                    <div class="row align-items-center gy-4">
+                        <div class="col-lg-7">
+                            <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill small fw-semibold text-warning mb-2">
+                                <i class="bi bi-person-plus-fill"></i>
+                                <span>TÀI KHOẢN KHÁCH HÀNG</span>
+                            </div>
+                            <h3 class="signup-title">Đặt Hàng Nhanh Hơn Với Tài Khoản</h3>
+                            <p class="signup-subtitle mb-0">
+                                Khi bạn đăng nhập, họ tên, số điện thoại và địa chỉ giao hàng của lần đặt trước sẽ được điền sẵn.
+                            </p>
                         </div>
-                        <h3 class="newsletter-title">Nhận Voucher Giảm 10% Cho Đơn Hàng Đầu Tiên!</h3>
-                        <p class="newsletter-subtitle mb-0">
-                            Đăng ký nhận bản tin để không bỏ lỡ các đợt Flash Sale, mã giảm giá độc quyền và thông tin sản phẩm công nghệ mới nhất.
-                        </p>
-                    </div>
-                    <div class="col-lg-5">
-                        <form class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row gap-2" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký! Mã ưu đãi WELCOME10 đã được gửi đến email của bạn.'); this.reset();">
-                            <input
-                                type="email"
-                                class="form-control form-control-lg border-0 shadow-sm"
-                                placeholder="Email của bạn"
-                                aria-label="Email nhận tin"
-                                required
-                            >
-                            <button type="submit" class="btn btn-accent btn-lg px-4 flex-shrink-0">
-                                Đăng ký ngay
-                            </button>
-                        </form>
-                        <small class="d-block mt-2 text-white-50 small">
-                            <i class="bi bi-shield-lock me-1"></i>Chúng tôi cam kết bảo mật thông tin và không gửi thư rác.
-                        </small>
+                        <div class="col-lg-5">
+                            <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-2">
+                                <a href="/register.php" class="btn btn-accent btn-lg px-4">Đăng ký</a>
+                                <a href="/login.php" class="btn btn-outline-light btn-lg px-4">Đăng nhập</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    <?php endif; ?>
 </main>
 
 <?php
