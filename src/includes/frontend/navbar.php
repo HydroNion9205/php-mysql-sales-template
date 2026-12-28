@@ -3,7 +3,7 @@ $cartCount = array_sum(
     $_SESSION['cart'] ?? []
 );
 $isLoggedIn = isset($_SESSION['customer_id']);
-$customerName = $_SESSION['customer_name'] ?? '';
+$navCustomerName = $_SESSION['customer_name'] ?? '';
 
 // Kiểm tra quyền Admin: qua session role hoặc flag is_admin
 $isAdmin = !empty($_SESSION['is_admin'])
@@ -70,12 +70,12 @@ $isAdmin = !empty($_SESSION['is_admin'])
                         >
                             <i class="bi bi-person-circle fs-6 text-warning"></i>
                             <span class="d-inline-block text-truncate" style="max-width: 140px;">
-                                <?= htmlspecialchars($customerName) ?>
+                                <?= htmlspecialchars($navCustomerName) ?>
                             </span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown">
                             <li class="px-3 py-2 text-muted small border-bottom">
-                                Xin chào, <strong class="text-dark d-block"><?= htmlspecialchars($customerName) ?></strong>
+                                Xin chào, <strong class="text-dark d-block"><?= htmlspecialchars($navCustomerName) ?></strong>
                             </li>
                             <?php if ($isAdmin): ?>
                                 <li>
