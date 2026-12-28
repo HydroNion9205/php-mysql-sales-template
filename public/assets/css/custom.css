@@ -27,6 +27,7 @@
     --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
     --shadow-lg: 0 12px 28px -4px rgba(15, 23, 42, 0.12);
     --shadow-hover: 0 16px 36px -6px rgba(15, 23, 42, 0.16);
+    --bs-primary-rgb: 26, 86, 219;    /* .text-primary của Bootstrap dùng cùng màu --primary-color */
 }
 
 /* 1. Global Reset & Typography */
@@ -98,6 +99,25 @@ a:hover {
 .btn-primary:hover {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
+}
+
+/* Màu mặc định của Bootstrap hơi nhạt so với nền trang */
+.btn-outline-primary {
+    --bs-btn-color: var(--primary-color);
+    --bs-btn-border-color: var(--primary-color);
+    --bs-btn-hover-bg: var(--primary-color);
+    --bs-btn-hover-border-color: var(--primary-color);
+    --bs-btn-active-bg: var(--primary-hover);
+    --bs-btn-active-border-color: var(--primary-hover);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #475569;          /* Slate 600 */
+    --bs-btn-border-color: #64748b;
+    --bs-btn-hover-bg: #475569;
+    --bs-btn-hover-border-color: #475569;
+    --bs-btn-active-bg: #334155;
+    --bs-btn-active-border-color: #334155;
 }
 
 /* 3. Header & Navbar */
