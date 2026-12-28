@@ -1,3 +1,4 @@
+<?php require_once '/var/www/src/includes/asset.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -22,7 +23,7 @@
     >
 
     <!-- Custom CSS (CSS Variables, Typography, Theme) -->
-    <link rel="stylesheet" href="/assets/css/custom.css">
+    <link rel="stylesheet" href="<?= asset_url('/assets/css/custom.css') ?>">
 
     <!-- Bootstrap 5.3.8 JS Bundle -->
     <script
@@ -30,9 +31,9 @@
     </script>
 
     <!-- Thông báo tiếng Việt cho các ô nhập chưa hợp lệ -->
-    <script src="/assets/js/form-messages.js" defer></script>
+    <script src="<?= asset_url('/assets/js/form-messages.js') ?>" defer></script>
 
     <!-- Thêm vào giỏ hàng mà không rời trang đang xem -->
-    <script src="/assets/js/add-to-cart.js" defer></script>
+    <script src="<?= asset_url('/assets/js/add-to-cart.js') ?>" defer></script>
 </head>
 <body>

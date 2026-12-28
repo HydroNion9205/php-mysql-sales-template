@@ -1,3 +1,4 @@
+<?php require_once '/var/www/src/includes/asset.php'; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -20,7 +21,7 @@
         src="/assets/vendor/bootstrap/bootstrap.bundle.min.js">
     </script>
 
-    <script src="/assets/js/form-messages.js" defer></script>
+    <script src="<?= asset_url('/assets/js/form-messages.js') ?>" defer></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
