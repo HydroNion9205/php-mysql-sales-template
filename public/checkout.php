@@ -75,6 +75,14 @@ if (count($cartItems) < count($cart)) {
     exit;
 }
 
+// Tồn kho không còn đủ: quay về giỏ hàng để điều chỉnh số lượng và báo cho khách
+foreach ($cartItems as $item) {
+    if ($item['Quantity'] > (int) $item['StockQuantity']) {
+        header('Location: /cart.php');
+        exit;
+    }
+}
+
 $isLoggedIn = isset($_SESSION['customer_id']);
 $customerID = null;
 $customerName = '';

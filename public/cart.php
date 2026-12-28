@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $productID = (int) $productID;
             $quantity = (int) $quantity;
 
-            if ($productID <= 0) {
+            if (!isset($_SESSION['cart'][$productID])) {
                 continue;
             }
 
@@ -26,32 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 continue;
             }
 
-            $sqlStock = "
-                SELECT StockQuantity
-                FROM products
-                WHERE ProductID = ?
-                  AND IsActive = 1
-            ";
-            $stmtStock = $conn->prepare($sqlStock);
-            $stmtStock->bind_param('i', $productID);
-            $stmtStock->execute();
-            $stockResult = $stmtStock->get_result();
-            $stockRow = $stockResult->fetch_assoc();
-            $stockResult->free();
-            $stmtStock->close();
-
-            // Sản phẩm ngừng bán: giữ lại để trang giỏ hàng bỏ ra và báo cho khách
-            if (!$stockRow) {
-                continue;
-            }
-
-            $stockQuantity = (int) $stockRow['StockQuantity'];
-            if ($stockQuantity <= 0) {
-                unset($_SESSION['cart'][$productID]);
-                continue;
-            }
-
-            $_SESSION['cart'][$productID] = min($quantity, $stockQuantity);
+            // Trang giỏ hàng bên dưới sẽ so với tồn kho và báo cho khách nếu phải giảm
+            $_SESSION['cart'][$productID] = $quantity;
         }
 
         if ($hasInvalidQuantity) {
@@ -123,6 +99,7 @@ unset($_SESSION['flash_cart']);
 $cart = $_SESSION['cart'] ?? [];
 $cartItems = [];
 $removedProducts = [];
+$stockWarnings = [];
 $totalAmount = 0;
 
 if (!empty($cart)) {
@@ -158,8 +135,21 @@ if (!empty($cart)) {
         if (!$product || (int) $product['IsActive'] !== 1) {
             unset($_SESSION['cart'][$productID]);
             $removedProducts[] = $product['ProductName'] ?? 'Sản phẩm không còn tồn tại';
+        } elseif ((int) $product['StockQuantity'] <= 0) {
+            unset($_SESSION['cart'][$productID]);
+            $stockWarnings[] = "\"{$product['ProductName']}\" đã hết hàng nên được bỏ khỏi giỏ hàng.";
         } else {
             $quantity = (int) $quantity;
+            $stockQuantity = (int) $product['StockQuantity'];
+
+            // Tồn kho đã giảm từ lúc thêm vào giỏ: hạ số lượng và báo cho khách biết
+            if ($quantity > $stockQuantity) {
+                $stockWarnings[] = "\"{$product['ProductName']}\" chỉ còn $stockQuantity trong kho"
+                    . " nên số lượng được giảm từ $quantity xuống $stockQuantity.";
+                $quantity = $stockQuantity;
+                $_SESSION['cart'][$productID] = $quantity;
+            }
+
             $subtotal = (float) $product['Price'] * $quantity;
             $product['Quantity'] = $quantity;
             $product['Subtotal'] = $subtotal;
@@ -187,6 +177,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             <?= htmlspecialchars($cartMessage['text']) ?>
         </div>
     <?php endif; ?>
+
+    <?php foreach ($stockWarnings as $stockWarning): ?>
+        <div class="alert alert-warning">
+            <?= htmlspecialchars($stockWarning) ?>
+        </div>
+    <?php endforeach; ?>
 
     <?php if (!empty($removedProducts)): ?>
         <div class="alert alert-warning">
