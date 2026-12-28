@@ -585,6 +585,11 @@ a:hover {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* text-muted của Bootstrap là màu tối, không đọc được trên nền tối của chân trang */
+.app-footer .text-muted {
+    color: #94a3b8 !important;
+}
+
 .footer-brand {
     font-weight: 800;
     font-size: 1.35rem;
@@ -658,7 +663,7 @@ a:hover {
     padding-top: 1.5rem;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.82rem;
-    color: #64748b;
+    color: #94a3b8;
 }
 
 .payment-badge {
