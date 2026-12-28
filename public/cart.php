@@ -160,6 +160,14 @@ require_once '/var/www/src/includes/frontend/navbar.php';
     <?php else: ?>
         <form method="post" action="/cart.php">
             <?= csrf_field() ?>
+            <!--
+                Nút submit mặc định: khi nhấn Enter trong ô số lượng, trình duyệt dùng nút submit
+                đầu tiên của form. Nếu không có nút này, Enter sẽ kích hoạt nút "Xóa" đầu tiên.
+            -->
+            <button type="submit" name="update_cart" tabindex="-1" aria-hidden="true"
+                    style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+                Cập nhật giỏ hàng
+            </button>
             <div class="table-responsive">
                 <table class="table align-middle">
                     <thead>
