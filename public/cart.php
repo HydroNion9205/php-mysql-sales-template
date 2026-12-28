@@ -10,6 +10,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_array($quantities)) {
             $quantities = [];
         }
+        $hasInvalidQuantity = false;
+
         foreach ($quantities as $productID => $quantity) {
             $productID = (int) $productID;
             $quantity = (int) $quantity;
@@ -18,8 +20,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 continue;
             }
 
+            // Ô để trống hoặc nhỏ hơn 1: giữ số lượng cũ, chỉ nút "Xóa" mới bỏ sản phẩm
             if ($quantity <= 0) {
-                unset($_SESSION['cart'][$productID]);
+                $hasInvalidQuantity = true;
                 continue;
             }
 
@@ -49,6 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $_SESSION['cart'][$productID] = min($quantity, $stockQuantity);
+        }
+
+        if ($hasInvalidQuantity) {
+            $_SESSION['flash_cart'] = [
+                'type' => 'warning',
+                'text' => 'Số lượng phải từ 1 trở lên nên số lượng cũ được giữ nguyên.'
+                    . ' Nếu muốn bỏ sản phẩm, hãy bấm "Xóa".',
+            ];
+            header('Location: /cart.php');
+            exit;
         }
 
         header('Location: ' . (isset($_POST['checkout']) ? '/checkout.php' : '/cart.php'));
@@ -243,6 +256,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         value="<?= (int) $item['Quantity'] ?>"
                                         min="1"
                                         max="<?= (int) $item['StockQuantity'] ?>"
+                                        required
                                         class="form-control mx-auto"
                                         style="width: 90px;"
                                     >
