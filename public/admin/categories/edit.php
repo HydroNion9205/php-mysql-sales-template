@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/admin/category_fields.php';
 
 $categoryId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -31,11 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryName = trim($_POST['category_name'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
-    if ($categoryName === '') {
-        $errorMessage = 'Vui lòng nhập tên danh mục.';
-    } elseif (mb_strlen($categoryName) > 200) {
-        $errorMessage = 'Tên danh mục tối đa 200 ký tự.';
-    } else {
+    $errorMessage = category_input_error($conn, $categoryName, $categoryId);
+
+    if ($errorMessage === '') {
         $stmt = $conn->prepare('UPDATE categories SET CategoryName = ?, Description = ? WHERE CategoryID = ?');
         $descriptionValue = $description === '' ? null : $description;
         $stmt->bind_param('ssi', $categoryName, $descriptionValue, $categoryId);

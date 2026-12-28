@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/includes/admin/auth.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/admin/category_fields.php';
 
 $pageTitle = 'Thêm danh mục';
 $formTitle = 'Thêm danh mục';
@@ -12,11 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $categoryName = trim($_POST['category_name'] ?? '');
     $description = trim($_POST['description'] ?? '');
 
-    if ($categoryName === '') {
-        $errorMessage = 'Vui lòng nhập tên danh mục.';
-    } elseif (mb_strlen($categoryName) > 200) {
-        $errorMessage = 'Tên danh mục tối đa 200 ký tự.';
-    } else {
+    $errorMessage = category_input_error($conn, $categoryName);
+
+    if ($errorMessage === '') {
         $stmt = $conn->prepare('INSERT INTO categories (CategoryName, Description) VALUES (?, ?)');
         $descriptionValue = $description === '' ? null : $description;
         $stmt->bind_param('ss', $categoryName, $descriptionValue);
