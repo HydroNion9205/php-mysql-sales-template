@@ -46,11 +46,28 @@ ON DUPLICATE KEY UPDATE
     StockQuantity = VALUES(StockQuantity),
     IsActive = 1;
 
--- 4. Bổ sung hình ảnh sản phẩm cho các sản phẩm mới
-INSERT INTO product_images (ProductImageID, ProductID, ImageFile, AltText, IsPrimary, SortOrder)
-VALUES
-    (50, 7, 'product-4cd55feb5f38980e.png', 'Bàn phím cơ không dây Asus ROG Azoth - ảnh chính', 1, 1),
-    (51, 8, 'product-51db0c19f4a8cb30.webp', 'Màn hình Gaming Asus ROG Swift OLED - ảnh chính', 1, 1)
-ON DUPLICATE KEY UPDATE 
-    AltText = VALUES(AltText),
-    IsPrimary = 1;
+-- 4. Bổ sung hình ảnh cho các sản phẩm mới, bỏ qua sản phẩm đã có ảnh
+INSERT INTO product_images (ProductID, ImageFile, AltText, IsPrimary, SortOrder)
+SELECT sample.*
+FROM (
+    SELECT 7 AS ProductID, 'product-8c838bee25ab4ec3.webp' AS ImageFile, 'Bàn phím cơ không dây Asus ROG Azoth - ảnh chính' AS AltText, 1 AS IsPrimary, 1 AS SortOrder
+    UNION ALL
+    SELECT 7, 'product-c753f181e57690ad.webp', 'Bàn phím cơ không dây Asus ROG Azoth - ảnh 2', 0, 2
+    UNION ALL
+    SELECT 7, 'product-31b73ce04a7154b5.webp', 'Bàn phím cơ không dây Asus ROG Azoth - ảnh 3', 0, 3
+    UNION ALL
+    SELECT 7, 'product-60f1c9c5f40cac51.webp', 'Bàn phím cơ không dây Asus ROG Azoth - ảnh 4', 0, 4
+    UNION ALL
+    SELECT 8, 'product-60ceb518ab8b30ce.webp', 'Màn hình Gaming Asus ROG Swift OLED - ảnh chính', 1, 1
+    UNION ALL
+    SELECT 8, 'product-05b53828a44f5833.png', 'Màn hình Gaming Asus ROG Swift OLED - ảnh 2', 0, 2
+    UNION ALL
+    SELECT 8, 'product-6527d8f505372312.png', 'Màn hình Gaming Asus ROG Swift OLED - ảnh 3', 0, 3
+    UNION ALL
+    SELECT 8, 'product-d07c644cbc396153.png', 'Màn hình Gaming Asus ROG Swift OLED - ảnh 4', 0, 4
+) AS sample
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM product_images AS pi
+    WHERE pi.ProductID = sample.ProductID
+);
