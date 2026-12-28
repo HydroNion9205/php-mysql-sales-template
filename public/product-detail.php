@@ -118,7 +118,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </a>
     </div>
 
-    <div class="row g-5">
+    <div class="row gy-5 gx-lg-5">
         <div class="col-lg-6">
             <?php if (!empty($images)): ?>
                 <div
