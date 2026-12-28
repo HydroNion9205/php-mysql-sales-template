@@ -36,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stockResult->free();
             $stmtStock->close();
 
+            // Sản phẩm ngừng bán: giữ lại để trang giỏ hàng bỏ ra và báo cho khách
             if (!$stockRow) {
-                unset($_SESSION['cart'][$productID]);
                 continue;
             }
 
@@ -96,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $cart = $_SESSION['cart'] ?? [];
 $cartItems = [];
+$removedProducts = [];
 $totalAmount = 0;
 
 if (!empty($cart)) {
@@ -107,6 +108,7 @@ if (!empty($cart)) {
                 p.ProductName,
                 p.Price,
                 p.StockQuantity,
+                p.IsActive,
                 (
                     SELECT pi.ImageFile
                     FROM product_images pi
@@ -117,7 +119,6 @@ if (!empty($cart)) {
             FROM products p
             WHERE
                 p.ProductID = ?
-                AND p.IsActive = 1
         ";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param('i', $productID);
@@ -127,7 +128,11 @@ if (!empty($cart)) {
         $result->free();
         $stmt->close();
 
-        if ($product) {
+        // Sản phẩm đã ngừng bán hoặc bị xóa: bỏ khỏi giỏ và báo cho khách biết
+        if (!$product || (int) $product['IsActive'] !== 1) {
+            unset($_SESSION['cart'][$productID]);
+            $removedProducts[] = $product['ProductName'] ?? 'Sản phẩm không còn tồn tại';
+        } else {
             $quantity = (int) $quantity;
             $subtotal = (float) $product['Price'] * $quantity;
             $product['Quantity'] = $quantity;
@@ -150,6 +155,13 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             Các sản phẩm bạn đã chọn.
         </p>
     </div>
+
+    <?php if (!empty($removedProducts)): ?>
+        <div class="alert alert-warning">
+            Các sản phẩm sau đã ngừng bán nên được bỏ khỏi giỏ hàng:
+            <strong><?= htmlspecialchars(implode(', ', $removedProducts)) ?></strong>.
+        </div>
+    <?php endif; ?>
 
     <?php if (empty($cartItems)): ?>
         <div class="alert alert-info">

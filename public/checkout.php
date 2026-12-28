@@ -68,7 +68,8 @@ $cartData = getCartItems($conn, $cart);
 $cartItems = $cartData['items'];
 $total = $cartData['total'];
 
-if (empty($cartItems)) {
+// Có sản phẩm đã ngừng bán: quay về giỏ hàng để bỏ sản phẩm đó và báo cho khách
+if (count($cartItems) < count($cart)) {
     header('Location: /cart.php');
     exit;
 }
