@@ -5,29 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle ?? 'Cửa Hàng Của Tôi - Thiết Bị Công Nghệ Chính Hãng') ?></title>
 
-    <!-- Google Fonts: Be Vietnam Pro (Hỗ trợ tiếng Việt đầy đủ) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Các thư viện nằm trong assets/vendor để trang vẫn chạy khi không có mạng -->
+    <!-- Phông chữ Be Vietnam Pro (hỗ trợ tiếng Việt đầy đủ) -->
+    <link href="/assets/vendor/be-vietnam-pro/be-vietnam-pro.css" rel="stylesheet">
 
-    <!-- Bootstrap 5 CSS -->
+    <!-- Bootstrap 5.3.8 CSS -->
     <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        href="/assets/vendor/bootstrap/bootstrap.min.css"
         rel="stylesheet"
     >
 
-    <!-- Bootstrap Icons -->
+    <!-- Bootstrap Icons 1.11.3 -->
     <link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css"
     >
 
     <!-- Custom CSS (CSS Variables, Typography, Theme) -->
     <link rel="stylesheet" href="/assets/css/custom.css">
 
-    <!-- Bootstrap 5 JS Bundle -->
+    <!-- Bootstrap 5.3.8 JS Bundle -->
     <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+        src="/assets/vendor/bootstrap/bootstrap.bundle.min.js">
     </script>
 </head>
 <body>
