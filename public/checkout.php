@@ -6,10 +6,20 @@ require_once '/var/www/src/includes/validation.php';
 $pageTitle = 'Đặt hàng';
 $cart = $_SESSION['cart'] ?? [];
 
+// Bấm đặt hàng hai lần: lần gửi sau mở lại đơn vừa tạo thay vì giỏ hàng trống
+$submittedToken = $_POST['checkout_token'] ?? '';
+if (is_string($submittedToken) && isset($_SESSION['placed_orders'][$submittedToken])) {
+    header('Location: /order-success.php?id=' . $_SESSION['placed_orders'][$submittedToken]);
+    exit;
+}
+
 if (empty($cart)) {
     header('Location: /cart.php');
     exit;
 }
+
+// Mã của lần đặt hàng này, được đổi sau khi tạo đơn thành công
+$_SESSION['checkout_token'] ??= bin2hex(random_bytes(16));
 
 function getCartItems($conn, $cart)
 {
@@ -345,7 +355,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
 
             $_SESSION['cart'] = [];
             // Ghi nhớ các đơn vừa đặt trong phiên để chỉ người đặt mới xem được trang xác nhận
-            $_SESSION['placed_orders'][] = (int) $orderID;
+            $_SESSION['placed_orders'][$_SESSION['checkout_token']] = (int) $orderID;
+            unset($_SESSION['checkout_token']);
 
             header('Location: /order-success.php?id=' . $orderID);
             exit;
@@ -385,6 +396,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     </h2>
                     <form method="post">
                         <?= csrf_field() ?>
+                        <input
+                            type="hidden"
+                            name="checkout_token"
+                            value="<?= htmlspecialchars($_SESSION['checkout_token']) ?>"
+                        >
                         <input
                             type="hidden"
                             name="expected_total"
