@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/search.php';
 
 // 1. Lấy danh sách danh mục cho bộ lọc
 $sqlCategories = "
@@ -37,7 +38,7 @@ if ($page < 1) {
     $page = 1;
 }
 
-$searchKeyword = '%' . $keyword . '%';
+$searchKeyword = like_pattern($keyword);
 
 // 4. Đếm tổng số sản phẩm phù hợp (COUNT(*))
 $sqlCount = "

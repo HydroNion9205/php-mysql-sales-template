@@ -1,5 +1,6 @@
 <?php
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/search.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -39,7 +40,7 @@ $sql .= " ORDER BY p.ProductID DESC ";
 $stmt = $conn->prepare($sql);
 
 if ($keyword !== '' && $categoryID > 0) {
-    $searchKeyword = '%' . $keyword . '%';
+    $searchKeyword = like_pattern($keyword);
     $stmt->bind_param(
         'ssi',
         $searchKeyword,
@@ -47,7 +48,7 @@ if ($keyword !== '' && $categoryID > 0) {
         $categoryID
     );
 } elseif ($keyword !== '') {
-    $searchKeyword = '%' . $keyword . '%';
+    $searchKeyword = like_pattern($keyword);
     $stmt->bind_param(
         'ss',
         $searchKeyword,
