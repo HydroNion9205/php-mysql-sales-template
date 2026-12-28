@@ -1,3 +1,15 @@
+<?php
+// Mỗi mục menu ứng với một thư mục trang, dùng để đánh dấu mục đang xem
+$navItems = [
+    '/admin/'            => 'Tổng quan',
+    '/admin/categories/' => 'Danh mục',
+    '/admin/products/'   => 'Sản phẩm',
+    '/admin/suppliers/'  => 'Nhà cung cấp',
+    '/admin/shippers/'   => 'Người giao hàng',
+    '/admin/orders/'     => 'Đơn hàng'
+];
+$navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
+?>
 <nav class="navbar navbar-expand-xl bg-dark navbar-dark">
     <div class="container">
         <a class="navbar-brand" href="/admin/">Sales Management</a>
@@ -13,41 +25,17 @@
 
         <div class="collapse navbar-collapse" id="adminNavbar">
             <ul class="navbar-nav me-auto">
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/">Tổng quan</a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/categories/">
-                        Danh mục
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/products/">
-                        Sản phẩm
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/suppliers/">
-                        Nhà cung cấp
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/shippers/">
-                        Người giao hàng
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/orders/">
-                        Đơn hàng
-                    </a>
-                </li>
-
+                <?php foreach ($navItems as $navPath => $navLabel): ?>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link px-2<?= $navPath === $navCurrent ? ' active bg-white bg-opacity-10 rounded' : '' ?>"
+                            <?= $navPath === $navCurrent ? 'aria-current="true"' : '' ?>
+                            href="<?= $navPath ?>"
+                        >
+                            <?= $navLabel ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
             </ul>
 
             <ul class="navbar-nav ms-auto align-items-center gap-2">

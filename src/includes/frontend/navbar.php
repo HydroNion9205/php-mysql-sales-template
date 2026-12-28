@@ -8,6 +8,11 @@ $navCustomerName = $_SESSION['customer_name'] ?? '';
 // Kiểm tra quyền Admin: qua session role hoặc flag is_admin
 $isAdmin = !empty($_SESSION['is_admin'])
     || (isset($_SESSION['customer_role']) && $_SESSION['customer_role'] === 'admin');
+
+// Mục menu của trang đang xem
+$navPage = basename($_SERVER['SCRIPT_NAME']);
+$navOnHome = $navPage === 'index.php';
+$navOnProducts = in_array($navPage, ['products.php', 'product-detail.php', 'products-api.php'], true);
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
     <div class="container">
@@ -34,12 +39,12 @@ $isAdmin = !empty($_SESSION['is_admin'])
         <div class="collapse navbar-collapse" id="frontendNavbar">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link" href="/">
+                    <a class="nav-link<?= $navOnHome ? ' active' : '' ?>" <?= $navOnHome ? 'aria-current="true"' : '' ?> href="/">
                         <i class="bi bi-house-door me-1"></i>Trang chủ
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/products.php">
+                    <a class="nav-link<?= $navOnProducts ? ' active' : '' ?>" <?= $navOnProducts ? 'aria-current="true"' : '' ?> href="/products.php">
                         <i class="bi bi-grid me-1"></i>Sản phẩm
                     </a>
                 </li>
