@@ -339,7 +339,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             </div>
                             <h3 class="signup-title">Đặt Hàng Nhanh Hơn Với Tài Khoản</h3>
                             <p class="signup-subtitle mb-0">
-                                Khi bạn đăng nhập, họ tên, số điện thoại và địa chỉ giao hàng của lần đặt trước sẽ được điền sẵn.
+                                Khi bạn đăng nhập, họ tên, số điện thoại và địa chỉ giao hàng của lần đặt trước sẽ được điền sẵn. Bạn cũng xem lại được các đơn đã đặt.
                             </p>
                         </div>
                         <div class="col-lg-5">

@@ -70,20 +70,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <?= format_price($order['TotalAmount']) ?>
                     </td>
                     <td>
-                        <?php
-                        $status = $order['Status'];
-                        $badgeClass = match ($status) {
-                            'Pending' => 'bg-warning text-dark',
-                            'Confirmed' => 'bg-primary',
-                            'Shipping' => 'bg-info text-dark',
-                            'Completed' => 'bg-success',
-                            'Cancelled' => 'bg-secondary',
-                            default => 'bg-secondary'
-                        };
-                        ?>
-                        <span class="badge <?= $badgeClass ?>">
-                            <?= htmlspecialchars(order_status_label($status)) ?>
-                        </span>
+                        <?= order_status_badge($order['Status']) ?>
                     </td>
                     <td>
                         <a

@@ -91,6 +91,11 @@ $navOnProducts = in_array($navPage, ['products.php', 'product-detail.php', 'prod
                                 <li><hr class="dropdown-divider my-1"></li>
                             <?php endif; ?>
                             <li>
+                                <a class="dropdown-item py-2" href="/orders.php">
+                                    <i class="bi bi-receipt me-2"></i>Đơn hàng của tôi
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item py-2 text-danger" href="/logout.php">
                                     <i class="bi bi-box-arrow-right me-2"></i>Đăng xuất
                                 </a>
