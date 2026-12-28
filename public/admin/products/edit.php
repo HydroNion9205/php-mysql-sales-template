@@ -9,7 +9,9 @@ $error = '';
 
 $productID = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($productID <= 0) {
-    die('Mã sản phẩm không hợp lệ.');
+    $_SESSION['flash_error'] = 'Mã sản phẩm không hợp lệ.';
+    header('Location: /admin/products/');
+    exit;
 }
 
 /*
@@ -28,7 +30,9 @@ $product = $result->fetch_assoc();
 $stmt->close();
 
 if (!$product) {
-    die('Không tìm thấy sản phẩm.');
+    $_SESSION['flash_error'] = 'Không tìm thấy sản phẩm cần sửa.';
+    header('Location: /admin/products/');
+    exit;
 }
 
 $sqlCategories = "

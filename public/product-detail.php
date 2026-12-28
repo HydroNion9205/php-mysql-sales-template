@@ -8,6 +8,7 @@ $productID = isset($_GET['id'])
     : 0;
 
 if ($productID <= 0) {
+    $_SESSION['flash_error'] = 'Sản phẩm không tồn tại hoặc đã ngừng bán.';
     header('Location: /products.php');
     exit;
 }
@@ -43,6 +44,7 @@ $result->free();
 $stmt->close();
 
 if (!$product) {
+    $_SESSION['flash_error'] = 'Sản phẩm không tồn tại hoặc đã ngừng bán.';
     header('Location: /products.php');
     exit;
 }

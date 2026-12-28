@@ -202,6 +202,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </p>
     </div>
 
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-warning"><?= htmlspecialchars($_SESSION['flash_error']) ?></div>
+        <?php unset($_SESSION['flash_error']); ?>
+    <?php endif; ?>
+
     <!-- Form tìm kiếm và lọc danh mục -->
     <form
         method="get"

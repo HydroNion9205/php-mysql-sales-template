@@ -31,6 +31,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
         <h2>Quản lý đơn hàng</h2>
     </div>
 
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($_SESSION['flash_error']) ?></div>
+        <?php unset($_SESSION['flash_error']); ?>
+    <?php endif; ?>
+
     <div class="table-responsive">
         <table class="table table-bordered table-striped align-middle">
             <thead class="table-dark">

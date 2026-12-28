@@ -8,6 +8,7 @@ $orderID = isset($_GET['id'])
     : 0;
 
 if ($orderID <= 0) {
+    $_SESSION['flash_error'] = 'Mã đơn hàng không hợp lệ.';
     header('Location: /admin/orders/');
     exit;
 }
@@ -43,6 +44,7 @@ $orderResult->free();
 $stmtOrder->close();
 
 if (!$order) {
+    $_SESSION['flash_error'] = 'Không tìm thấy đơn hàng.';
     header('Location: /admin/orders/');
     exit;
 }
