@@ -66,12 +66,13 @@ $formFields = [
  * Các nút thao tác với ảnh sẽ tải lại trang. Nhớ tạm phần đang sửa trong phiên
  * để điền lại vào form sau khi chuyển hướng.
  */
-$redirectKeepingEdits = function (string $resultParam) use ($productID, $formFields): never {
+$redirectKeepingEdits = function (string $successMessage) use ($productID, $formFields): never {
     $_SESSION['product_draft'] = [
         'product_id' => $productID,
         'fields'     => array_intersect_key($_POST, $formFields)
     ];
-    header('Location: /admin/products/edit.php?id=' . $productID . '&' . $resultParam . '=1');
+    $_SESSION['flash_success'] = $successMessage;
+    header('Location: /admin/products/edit.php?id=' . $productID);
     exit;
 };
 
@@ -166,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unlink($filePath);
             }
 
-            $redirectKeepingEdits('image_deleted');
+            $redirectKeepingEdits('Đã xóa hình ảnh sản phẩm.');
 
         } catch (Throwable $e) {
             $conn->rollback();
@@ -189,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             add_product_images($conn, $productID, $product['ProductName'], $newImages);
             $conn->commit();
 
-            $redirectKeepingEdits('images_added');
+            $redirectKeepingEdits('Đã thêm hình ảnh sản phẩm.');
         } catch (Throwable $e) {
             $conn->rollback();
             $error = $e->getMessage();
@@ -234,7 +235,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $conn->commit();
 
-            $redirectKeepingEdits('primary_updated');
+            $redirectKeepingEdits('Đã cập nhật ảnh chính.');
 
         } catch (Throwable $e) {
             $conn->rollback();
@@ -402,22 +403,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     <?php endif; ?>
 
-    <?php if (isset($_GET['primary_updated']) && $_GET['primary_updated'] === '1'): ?>
-        <div class="alert alert-success">
-            Đã cập nhật ảnh chính.
-        </div>
-    <?php endif; ?>
-
-    <?php if (isset($_GET['images_added']) && $_GET['images_added'] === '1'): ?>
-        <div class="alert alert-success">
-            Đã thêm hình ảnh sản phẩm.
-        </div>
-    <?php endif; ?>
-
-    <?php if (isset($_GET['image_deleted']) && $_GET['image_deleted'] === '1'): ?>
-        <div class="alert alert-success">
-            Đã xóa hình ảnh sản phẩm.
-        </div>
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($_SESSION['flash_success']) ?></div>
+        <?php unset($_SESSION['flash_success']); ?>
     <?php endif; ?>
 
     <?php if ($hasUnsavedEdits): ?>
