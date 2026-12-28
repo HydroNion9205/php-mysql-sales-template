@@ -2,7 +2,7 @@
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/search.php';
-require_once '/var/www/src/includes/format.php';
+require_once '/var/www/src/includes/frontend/product_card.php';
 
 // 1. Lấy danh sách danh mục cho bộ lọc
 $sqlCategories = "
@@ -278,58 +278,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         <div class="row g-4">
             <?php while ($product = $result->fetch_assoc()): ?>
                 <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <?php if (!empty($product['ImageFile'])): ?>
-                            <div
-                                class="bg-light d-flex align-items-center justify-content-center p-3"
-                                style="height: 260px;"
-                            >
-                                <img
-                                    src="/uploads/products/<?= htmlspecialchars($product['ImageFile']) ?>"
-                                    alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                                    style="width: 100%; height: 100%; object-fit: contain;"
-                                >
-                            </div>
-                        <?php else: ?>
-                            <div
-                                class="bg-light d-flex align-items-center justify-content-center text-muted"
-                                style="height: 260px;"
-                            >
-                                Chưa có hình ảnh
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="card-body d-flex flex-column">
-                            <p class="text-muted small mb-1">
-                                <?= htmlspecialchars($product['CategoryName']) ?>
-                            </p>
-
-                            <h5 class="card-title">
-                                <?= htmlspecialchars($product['ProductName']) ?>
-                            </h5>
-
-                            <p class="text-muted small">
-                                Mã sản phẩm: <?= htmlspecialchars($product['ProductCode']) ?>
-                            </p>
-
-                            <?php $inStock = (int) $product['StockQuantity'] > 0; ?>
-                            <div class="product-stock<?= $inStock ? '' : ' out-of-stock' ?>">
-                                <span class="stock-indicator"></span>
-                                <span><?= $inStock ? 'Còn ' . (int) $product['StockQuantity'] . ' sản phẩm' : 'Hết hàng' ?></span>
-                            </div>
-
-                            <p class="fw-bold fs-5 mb-3">
-                                <?= format_price($product['Price']) ?>
-                            </p>
-
-                            <a
-                                href="/product-detail.php?id=<?= (int) $product['ProductID'] ?>"
-                                class="btn btn-outline-primary mt-auto"
-                            >
-                                Xem chi tiết
-                            </a>
-                        </div>
-                    </div>
+                    <?php render_product_card($product); ?>
                 </div>
             <?php endwhile; ?>
         </div>

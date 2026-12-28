@@ -62,6 +62,9 @@ const loadingElement = document.getElementById('loading');
 const errorElement = document.getElementById('error-message');
 const productListElement = document.getElementById('product-list');
 
+// Ô ẩn chứa token chống giả mạo cho form "Thêm vào giỏ" trong mỗi thẻ
+const csrfField = <?= json_encode(csrf_field(), JSON_HEX_TAG) ?>;
+
 function formatPrice(price) {
     // Cùng cách hiển thị với hàm format_price() trong PHP
     return Number(price).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + '\u00a0đ';
@@ -77,60 +80,68 @@ function escapeHtml(value) {
         .replace(/'/g, '&#039;');
 }
 
+// Cùng kiểu thẻ với hàm render_product_card() trong src/includes/frontend/product_card.php
 function createProductCard(product) {
     const productName = escapeHtml(product.name);
     const productCode = escapeHtml(product.code);
     const categoryName = escapeHtml(product.category);
-    const stockHtml = product.stock > 0
-        ? `Tồn kho: ${product.stock}`
-        : '<span class="text-danger">Hết hàng</span>';
-    const imageUrl = product.image
-        ? '/uploads/products/' + encodeURIComponent(product.image)
-        : '';
-    const imageHtml = imageUrl
+    const detailUrl = '/product-detail.php?id=' + product.id;
+    const inStock = product.stock > 0;
+    const imageHtml = product.image
         ? `
             <img
-                src="${imageUrl}"
-                class="card-img-top"
+                src="/uploads/products/${encodeURIComponent(product.image)}"
                 alt="${productName}"
-                style="height: 220px; object-fit: contain;"
+                class="product-img"
+                loading="lazy"
             >
         `
         : `
-            <div
-                class="d-flex align-items-center justify-content-center bg-light text-muted"
-                style="height: 220px;"
-            >
-                Chưa có ảnh
+            <div class="d-flex flex-column align-items-center justify-content-center text-muted">
+                <i class="bi bi-image fs-1 opacity-50"></i>
+                <span class="small mt-1">Chưa có ảnh</span>
             </div>
         `;
 
     return `
         <div class="col-md-6 col-lg-4">
-            <div class="card h-100">
-                ${imageHtml}
-                <div class="card-body">
-                    <div class="text-muted small mb-1">
-                        ${categoryName}
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    ${imageHtml}
+                </div>
+                <div class="product-body">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="product-category">${categoryName}</span>
+                        <span class="product-code">Mã: ${productCode}</span>
                     </div>
-                    <h2 class="h5">
-                        ${productName}
-                    </h2>
-                    <div class="mb-2">
-                        Mã: ${productCode}
+                    <h3 class="product-title" title="${productName}">
+                        <a href="${detailUrl}" class="text-decoration-none text-dark">${productName}</a>
+                    </h3>
+                    <div class="product-stock${inStock ? '' : ' out-of-stock'}">
+                        <span class="stock-indicator"></span>
+                        <span>${inStock ? 'Còn ' + product.stock + ' sản phẩm' : 'Hết hàng'}</span>
                     </div>
-                    <div class="fw-bold mb-2">
-                        ${formatPrice(product.price)}
+                    <div class="product-price">${formatPrice(product.price)}</div>
+                    <div class="product-actions">
+                        <form method="post" action="/cart.php" class="flex-grow-1">
+                            ${csrfField}
+                            <input type="hidden" name="product_id" value="${product.id}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button
+                                type="submit"
+                                name="add_to_cart"
+                                class="btn btn-add-cart w-100"
+                                title="Thêm ngay vào giỏ hàng"
+                                ${inStock ? '' : 'disabled'}
+                            >
+                                <i class="bi bi-cart-plus"></i>
+                                <span>Thêm vào giỏ</span>
+                            </button>
+                        </form>
+                        <a href="${detailUrl}" class="btn btn-view-detail" title="Xem chi tiết sản phẩm">
+                            <i class="bi bi-eye"></i>
+                        </a>
                     </div>
-                    <div class="mb-3">
-                        ${stockHtml}
-                    </div>
-                    <a
-                        href="/product-detail.php?id=${product.id}"
-                        class="btn btn-primary"
-                    >
-                        Xem chi tiết
-                    </a>
                 </div>
             </div>
         </div>

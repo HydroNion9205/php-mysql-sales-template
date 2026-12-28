@@ -429,6 +429,16 @@ a:hover {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 0.35rem;
+    overflow-wrap: anywhere;
+}
+
+.product-code {
+    flex-shrink: 0;
+    max-width: 60%;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 .product-title {

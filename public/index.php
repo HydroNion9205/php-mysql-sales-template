@@ -1,7 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
-require_once '/var/www/src/includes/format.php';
+require_once '/var/www/src/includes/frontend/product_card.php';
 
 $pageTitle = 'Cửa Hàng Của Tôi - Thiết Bị Công Nghệ Chính Hãng & Giá Tốt';
 
@@ -243,87 +243,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 </div>
             </div>
 
-            <!-- Lưới 8 sản phẩm (Desktop: 4 cột, Tablet: 2 cột, Mobile: 1 cột) -->
+            <!-- Lưới 8 sản phẩm (từ 1200px: 4 cột, từ 992px: 3 cột, từ 768px: 2 cột, nhỏ hơn: 1 cột) -->
             <div class="row g-4">
                 <?php if (!empty($featuredProducts)): ?>
                     <?php foreach ($featuredProducts as $product): ?>
-                        <div class="col-12 col-md-6 col-lg-3">
-                            <div class="product-card">
-                                <!-- Badge "Mới" -->
-                                <span class="product-badge-new">
-                                    <i class="bi bi-lightning-charge-fill me-1"></i>Hot
-                                </span>
-
-                                <!-- Khung hình ảnh chuẩn -->
-                                <div class="product-img-wrapper">
-                                    <?php if (!empty($product['ImageFile'])): ?>
-                                        <img
-                                            src="/uploads/products/<?= htmlspecialchars($product['ImageFile']) ?>"
-                                            alt="<?= htmlspecialchars($product['ProductName']) ?>"
-                                            class="product-img"
-                                            loading="lazy"
-                                        >
-                                    <?php else: ?>
-                                        <!-- Placeholder SVG thanh lịch khi chưa có ảnh -->
-                                        <div class="d-flex flex-column align-items-center justify-content-center text-muted">
-                                            <i class="bi bi-image fs-1 opacity-50"></i>
-                                            <span class="small mt-1">Chưa có ảnh</span>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-
-                                <!-- Nội dung thông tin sản phẩm -->
-                                <div class="product-body">
-                                    <span class="product-category">
-                                        <?= htmlspecialchars($product['CategoryName']) ?>
-                                    </span>
-
-                                    <h3 class="product-title" title="<?= htmlspecialchars($product['ProductName']) ?>">
-                                        <a href="/product-detail.php?id=<?= (int) $product['ProductID'] ?>" class="text-decoration-none text-dark">
-                                            <?= htmlspecialchars($product['ProductName']) ?>
-                                        </a>
-                                    </h3>
-
-                                    <?php $inStock = (int) $product['StockQuantity'] > 0; ?>
-                                    <div class="product-stock<?= $inStock ? '' : ' out-of-stock' ?>">
-                                        <span class="stock-indicator"></span>
-                                        <span><?= $inStock ? 'Còn ' . (int) $product['StockQuantity'] . ' sản phẩm' : 'Hết hàng' ?></span>
-                                    </div>
-
-                                    <div class="product-price">
-                                        <?= format_price($product['Price']) ?>
-                                    </div>
-
-                                    <!-- Nút thao tác -->
-                                    <div class="product-actions">
-                                        <!-- Form Thêm trực tiếp vào giỏ -->
-                                        <form method="post" action="/cart.php" class="flex-grow-1">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="product_id" value="<?= (int) $product['ProductID'] ?>">
-                                            <input type="hidden" name="quantity" value="1">
-                                            <button
-                                                type="submit"
-                                                name="add_to_cart"
-                                                class="btn btn-add-cart w-100"
-                                                title="Thêm ngay vào giỏ hàng"
-                                                <?= $inStock ? '' : 'disabled' ?>
-                                            >
-                                                <i class="bi bi-cart-plus"></i>
-                                                <span>Thêm vào giỏ</span>
-                                            </button>
-                                        </form>
-
-                                        <!-- Nút Xem chi tiết -->
-                                        <a
-                                            href="/product-detail.php?id=<?= (int) $product['ProductID'] ?>"
-                                            class="btn btn-view-detail"
-                                            title="Xem chi tiết sản phẩm"
-                                        >
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+                            <?php render_product_card($product, 'Hot'); ?>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
