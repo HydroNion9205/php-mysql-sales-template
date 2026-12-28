@@ -6,18 +6,28 @@ Dự án thực hành học phần Phát triển ứng dụng web mã nguồn m�
 ## Chức năng
 
 **Khách hàng**
-- Trang chủ, danh sách sản phẩm có tìm kiếm, lọc theo danh mục, phân trang
-- Trang chi tiết sản phẩm, giỏ hàng lưu trong session
+- Trang chủ, danh sách sản phẩm có tìm kiếm, lọc theo danh mục và khoảng giá, sắp xếp, phân trang
+- Trang chi tiết sản phẩm có nhiều ảnh, giỏ hàng lưu trong session, thêm vào giỏ mà không rời trang đang xem
 - Đặt hàng (khách vãng lai hoặc đã đăng nhập), kiểm tra tồn kho trong transaction
+- Thanh toán khi nhận hàng (COD), miễn phí giao, hiện ngày giao dự kiến
 - Đăng ký, đăng nhập, đăng xuất (mật khẩu băm bằng `password_hash`)
+- Tài khoản: sửa thông tin, đổi mật khẩu, xem lại đơn hàng của mình
+- Trang chính sách và hỗ trợ (`/policies.php`)
 - Trang sản phẩm dùng REST API JSON (`/products-api.php`, `/api/products.php`, `/api/categories.php`)
 
 **Quản trị** (chỉ tài khoản có `Role = 'admin'`)
 - Tổng quan: số sản phẩm, đơn hàng, đơn chờ xử lý, doanh thu
 - Danh mục: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)
-- Sản phẩm: thêm, sửa, xóa, tải nhiều ảnh (kiểm tra MIME, tối đa 2 MB)
-- Đơn hàng: xem chi tiết, đổi trạng thái theo quy tắc, hủy đơn hoàn lại tồn kho
-- Người giao hàng: xem danh sách
+- Sản phẩm: thêm, sửa, xóa, tối đa 4 ảnh mỗi sản phẩm (kiểm tra MIME, mỗi ảnh tối đa 2 MB)
+- Nhà cung cấp: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)
+- Người giao hàng: thêm, sửa, xóa (chặn xóa khi đã được gán cho đơn hàng)
+- Khách hàng: xem danh sách, đặt lại mật khẩu
+- Đơn hàng: xem chi tiết, gán người giao hàng, đổi trạng thái theo quy tắc, hủy đơn hoàn lại tồn kho
+- Tìm kiếm, phân trang danh sách sản phẩm, khách hàng, đơn hàng; lọc sản phẩm và đơn hàng theo trạng thái
+
+**Bảo mật**
+- Mọi form POST đều kiểm tra token CSRF
+- Đăng nhập sai 5 lần trong 15 phút thì tạm khóa đăng nhập
 
 ## Cài đặt và chạy
 
@@ -38,6 +48,17 @@ docker compose down -v
 docker compose up -d --build
 ```
 
+### Cập nhật cơ sở dữ liệu đã có
+
+Nếu cơ sở dữ liệu được tạo từ phiên bản cũ, chạy các tệp trong `database/migrations/`
+để bổ sung cột và bảng còn thiếu. Dữ liệu được giữ nguyên, chạy lại nhiều lần vẫn an toàn.
+Khi các container đang chạy:
+
+```bash
+docker compose cp database/migrations db:/tmp
+docker compose exec db sh -c 'cat /tmp/migrations/*.sql | mysql -u root -p$MYSQL_ROOT_PASSWORD $MYSQL_DATABASE'
+```
+
 ## Tài khoản dùng thử
 
 | Vai trò | Email | Mật khẩu |
@@ -50,10 +71,12 @@ Khách hàng có thể tự đăng ký tại `/register.php` hoặc đặt hàng
 ## Cấu trúc thư mục
 
 ```
-public/          Trang web (document root): cửa hàng, api/, admin/, uploads/
+public/          Trang web (document root): cửa hàng, api/, admin/, assets/, uploads/
+                 assets/vendor/ chứa Bootstrap, Bootstrap Icons và phông chữ, không cần CDN
 src/config/      Kết nối CSDL (database.php), session (session.php)
-src/includes/    Header, navbar, footer cho cửa hàng và trang quản trị; admin/auth.php kiểm tra quyền
-database/        schema.sql, seed.sql, sample_data.sql
+src/includes/    Header, navbar, footer và hàm dùng chung cho cửa hàng và trang quản trị;
+                 admin/auth.php kiểm tra quyền
+database/        schema.sql, seed.sql, sample_data.sql, migrations/
 docker/php/      Dockerfile cho PHP 8.3 + Apache
 Baocao/          Báo cáo đồ án
 ```
