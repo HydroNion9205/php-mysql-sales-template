@@ -23,7 +23,7 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-<div class="p-5 bg-primary text-white text-center">
-    <h1>Hệ thống quản lý bán hàng</h1>
-    <p>Phát triển ứng dụng Web mã nguồn mở</p>
+<div class="px-3 py-2 py-md-3 bg-primary text-white text-center">
+    <h1 class="h4 mb-0">Hệ thống quản lý bán hàng</h1>
+    <p class="small mb-0">Phát triển ứng dụng Web mã nguồn mở</p>
 </div>
