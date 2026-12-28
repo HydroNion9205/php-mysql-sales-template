@@ -4,6 +4,22 @@ require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/search.php';
 require_once '/var/www/src/includes/frontend/product_card.php';
 
+// Các khoảng giá để lọc: [tên hiển thị, giá từ, giá đến (không tính mức này)]
+const PRICE_RANGES = [
+    'under-1'  => ['Dưới 1 triệu', 0, 1_000_000],
+    '1-to-5'   => ['Từ 1 đến dưới 5 triệu', 1_000_000, 5_000_000],
+    '5-to-10'  => ['Từ 5 đến dưới 10 triệu', 5_000_000, 10_000_000],
+    '10-to-20' => ['Từ 10 đến dưới 20 triệu', 10_000_000, 20_000_000],
+    'from-20'  => ['Từ 20 triệu trở lên', 20_000_000, null]
+];
+
+// Các cách sắp xếp: [tên hiển thị, mệnh đề ORDER BY], cách đầu tiên là mặc định
+const SORT_OPTIONS = [
+    'newest'     => ['Mới nhất', 'p.ProductID DESC'],
+    'price-asc'  => ['Giá thấp đến cao', 'p.Price ASC, p.ProductID DESC'],
+    'price-desc' => ['Giá cao đến thấp', 'p.Price DESC, p.ProductID DESC']
+];
+
 // 1. Lấy danh sách danh mục cho bộ lọc
 $sqlCategories = "
     SELECT
@@ -29,6 +45,17 @@ $keyword = isset($_GET['keyword']) && is_string($_GET['keyword'])
     ? trim($_GET['keyword'])
     : '';
 
+// Giá trị lạ trên URL được coi như không chọn
+$priceRange = $_GET['price'] ?? '';
+if (!is_string($priceRange) || !isset(PRICE_RANGES[$priceRange])) {
+    $priceRange = '';
+}
+
+$sort = $_GET['sort'] ?? '';
+if (!is_string($sort) || !isset(SORT_OPTIONS[$sort])) {
+    $sort = array_key_first(SORT_OPTIONS);
+}
+
 // 3. Cấu hình phân trang
 $itemsPerPage = 6;
 $page = isset($_GET['page'])
@@ -39,62 +66,48 @@ if ($page < 1) {
     $page = 1;
 }
 
-$searchKeyword = like_pattern($keyword);
-
-// 4. Đếm tổng số sản phẩm phù hợp (COUNT(*))
-$sqlCount = "
-    SELECT
-        COUNT(*) AS TotalProducts
-    FROM
-        products p,
-        categories c
-    WHERE
-        p.CategoryID = c.CategoryID
-        AND p.IsActive = 1
-";
+// 4. Ghép điều kiện lọc và đếm tổng số sản phẩm phù hợp (COUNT(*))
+$conditions = 'p.CategoryID = c.CategoryID AND p.IsActive = 1';
+$paramTypes = '';
+$params = [];
 
 if ($categoryID > 0) {
-    $sqlCount .= "
-        AND p.CategoryID = ?
-    ";
+    $conditions .= ' AND p.CategoryID = ?';
+    $paramTypes .= 'i';
+    $params[] = $categoryID;
 }
 
 if ($keyword !== '') {
-    $sqlCount .= "
-        AND (
-            p.ProductName LIKE ? COLLATE " . SEARCH_COLLATION . "
-            OR p.ProductCode LIKE ?
-        )
-    ";
+    $conditions .= ' AND (p.ProductName LIKE ? COLLATE ' . SEARCH_COLLATION . ' OR p.ProductCode LIKE ?)';
+    $paramTypes .= 'ss';
+    array_push($params, like_pattern($keyword), like_pattern($keyword));
 }
 
-$stmtCount = $conn->prepare($sqlCount);
+if ($priceRange !== '') {
+    [, $minPrice, $maxPrice] = PRICE_RANGES[$priceRange];
+    $conditions .= ' AND p.Price >= ?';
+    $paramTypes .= 'i';
+    $params[] = $minPrice;
 
-if ($categoryID > 0 && $keyword !== '') {
-    $stmtCount->bind_param(
-        'iss',
-        $categoryID,
-        $searchKeyword,
-        $searchKeyword
-    );
-} elseif ($categoryID > 0) {
-    $stmtCount->bind_param(
-        'i',
-        $categoryID
-    );
-} elseif ($keyword !== '') {
-    $stmtCount->bind_param(
-        'ss',
-        $searchKeyword,
-        $searchKeyword
-    );
+    if ($maxPrice !== null) {
+        $conditions .= ' AND p.Price < ?';
+        $paramTypes .= 'i';
+        $params[] = $maxPrice;
+    }
+}
+
+$stmtCount = $conn->prepare("
+    SELECT COUNT(*)
+    FROM products p, categories c
+    WHERE $conditions
+");
+
+if ($params) {
+    $stmtCount->bind_param($paramTypes, ...$params);
 }
 
 $stmtCount->execute();
-$countResult = $stmtCount->get_result();
-$countRow = $countResult->fetch_assoc();
-$totalProducts = (int) $countRow['TotalProducts'];
-$countResult->free();
+$totalProducts = (int) $stmtCount->get_result()->fetch_column();
 $stmtCount->close();
 
 // 5. Tính tổng số trang và vị trí bắt đầu (OFFSET)
@@ -128,68 +141,26 @@ $sql = "
         products p,
         categories c
     WHERE
-        p.CategoryID = c.CategoryID
-        AND p.IsActive = 1
-";
-
-if ($categoryID > 0) {
-    $sql .= "
-        AND p.CategoryID = ?
-    ";
-}
-
-if ($keyword !== '') {
-    $sql .= "
-        AND (
-            p.ProductName LIKE ? COLLATE " . SEARCH_COLLATION . "
-            OR p.ProductCode LIKE ?
-        )
-    ";
-}
-
-$sql .= "
+        $conditions
     ORDER BY
-        p.ProductID DESC
+        " . SORT_OPTIONS[$sort][1] . "
     LIMIT ?
     OFFSET ?
 ";
 
 $stmt = $conn->prepare($sql);
-
-if ($categoryID > 0 && $keyword !== '') {
-    $stmt->bind_param(
-        'issii',
-        $categoryID,
-        $searchKeyword,
-        $searchKeyword,
-        $itemsPerPage,
-        $offset
-    );
-} elseif ($categoryID > 0) {
-    $stmt->bind_param(
-        'iii',
-        $categoryID,
-        $itemsPerPage,
-        $offset
-    );
-} elseif ($keyword !== '') {
-    $stmt->bind_param(
-        'ssii',
-        $searchKeyword,
-        $searchKeyword,
-        $itemsPerPage,
-        $offset
-    );
-} else {
-    $stmt->bind_param(
-        'ii',
-        $itemsPerPage,
-        $offset
-    );
-}
-
+$stmt->bind_param($paramTypes . 'ii', ...[...$params, $itemsPerPage, $offset]);
 $stmt->execute();
 $result = $stmt->get_result();
+
+// Đường dẫn tới một trang kết quả, giữ nguyên các điều kiện đang chọn
+$pageUrl = fn (int $pageNumber): string => '/products.php?' . http_build_query([
+    'keyword' => $keyword,
+    'category' => $categoryID,
+    'price' => $priceRange,
+    'sort' => $sort,
+    'page' => $pageNumber
+]);
 
 $pageTitle = 'Sản phẩm';
 require_once '/var/www/src/includes/frontend/header.php';
@@ -209,13 +180,13 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         <?php unset($_SESSION['flash_error']); ?>
     <?php endif; ?>
 
-    <!-- Form tìm kiếm và lọc danh mục -->
+    <!-- Form tìm kiếm, lọc và sắp xếp -->
     <form
         method="get"
         action="/products.php"
         class="row g-3 mb-4"
     >
-        <div class="col-md-6 col-lg-4">
+        <div class="col-md-6 col-lg-3">
             <label for="keyword" class="form-label">
                 Tìm sản phẩm
             </label>
@@ -229,7 +200,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             >
         </div>
 
-        <div class="col-md-6 col-lg-4">
+        <div class="col-md-6 col-lg-3">
             <label for="category" class="form-label">
                 Danh mục
             </label>
@@ -252,7 +223,34 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             </select>
         </div>
 
-        <div class="col-md-auto align-self-end">
+        <div class="col-md-6 col-lg-3">
+            <label for="price" class="form-label">
+                Khoảng giá
+            </label>
+            <select name="price" id="price" class="form-select">
+                <option value="">Tất cả mức giá</option>
+                <?php foreach (PRICE_RANGES as $rangeKey => [$rangeLabel]): ?>
+                    <option value="<?= $rangeKey ?>" <?= $priceRange === $rangeKey ? 'selected' : '' ?>>
+                        <?= $rangeLabel ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <label for="sort" class="form-label">
+                Sắp xếp
+            </label>
+            <select name="sort" id="sort" class="form-select">
+                <?php foreach (SORT_OPTIONS as $sortKey => [$sortLabel]): ?>
+                    <option value="<?= $sortKey ?>" <?= $sort === $sortKey ? 'selected' : '' ?>>
+                        <?= $sortLabel ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-12">
             <button
                 type="submit"
                 class="btn btn-primary"
@@ -287,51 +285,30 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         <?php if ($totalPages > 1): ?>
             <nav class="mt-5" aria-label="Phân trang sản phẩm">
                 <ul class="pagination justify-content-center flex-wrap">
-                    <?php
-                    $previousQuery = http_build_query([
-                        'keyword' => $keyword,
-                        'category' => $categoryID,
-                        'page' => max(1, $page - 1)
-                    ]);
-                    ?>
                     <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
                         <a
                             class="page-link"
-                            href="/products.php?<?= $previousQuery ?>"
+                            href="<?= htmlspecialchars($pageUrl(max(1, $page - 1))) ?>"
                         >
                             &laquo; Trước
                         </a>
                     </li>
 
                     <?php for ($pageNumber = 1; $pageNumber <= $totalPages; $pageNumber++): ?>
-                        <?php
-                        $query = http_build_query([
-                            'keyword' => $keyword,
-                            'category' => $categoryID,
-                            'page' => $pageNumber
-                        ]);
-                        ?>
                         <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
                             <a
                                 class="page-link"
-                                href="/products.php?<?= $query ?>"
+                                href="<?= htmlspecialchars($pageUrl($pageNumber)) ?>"
                             >
                                 <?= $pageNumber ?>
                             </a>
                         </li>
                     <?php endfor; ?>
 
-                    <?php
-                    $nextQuery = http_build_query([
-                        'keyword' => $keyword,
-                        'category' => $categoryID,
-                        'page' => min($totalPages, $page + 1)
-                    ]);
-                    ?>
                     <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
                         <a
                             class="page-link"
-                            href="/products.php?<?= $nextQuery ?>"
+                            href="<?= htmlspecialchars($pageUrl(min($totalPages, $page + 1))) ?>"
                         >
                             Sau &raquo;
                         </a>
