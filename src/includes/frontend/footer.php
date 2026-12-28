@@ -48,7 +48,7 @@
                     </li>
                     <li class="d-flex align-items-center gap-2 text-muted small mt-2">
                         <i class="bi bi-telephone-fill text-warning flex-shrink-0"></i>
-                        <span>Hotline: <strong class="text-white">1900 6868</strong> (8h00 - 21h30)</span>
+                        <span>Hotline: <strong class="text-white">1900 6868</strong> (8:00 - 22:00)</span>
                     </li>
                     <li class="d-flex align-items-center gap-2 text-muted small mt-2">
                         <i class="bi bi-envelope-fill text-warning flex-shrink-0"></i>
@@ -56,7 +56,7 @@
                     </li>
                     <li class="d-flex align-items-center gap-2 text-muted small mt-2">
                         <i class="bi bi-clock-fill text-warning flex-shrink-0"></i>
-                        <span>Mở cửa: Thứ 2 - Chủ Nhật (8:00 - 22:00)</span>
+                        <span>Mở cửa: 8:00 - 22:00 mỗi ngày</span>
                     </li>
                 </ul>
                 <div class="mt-3">

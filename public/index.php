@@ -92,7 +92,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         <span class="hero-highlight">Công Nghệ Tương Lai</span>
                     </h1>
                     <p class="hero-desc">
-                        Khám phá hàng ngàn sản phẩm công nghệ cao cấp: Điện thoại thông minh, Laptop thế hệ mới và Phụ kiện chính hãng với mức giá ưu đãi cùng chế độ bảo hành uy tín số 1.
+                        Khám phá điện thoại thông minh, laptop thế hệ mới và phụ kiện chính hãng với mức giá ưu đãi, được bảo hành theo nhà sản xuất.
                     </p>
                     <div class="d-flex flex-wrap gap-3">
                         <a href="/products.php" class="btn btn-accent btn-lg px-4 d-inline-flex align-items-center gap-2">
@@ -169,8 +169,8 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             <i class="bi bi-headset"></i>
                         </div>
                         <div>
-                            <h6 class="fw-bold mb-0 fs-6">Hỗ trợ 24/7</h6>
-                            <small class="text-muted">Kỹ thuật viên tư vấn</small>
+                            <h6 class="fw-bold mb-0 fs-6">Hỗ trợ mỗi ngày</h6>
+                            <small class="text-muted">Từ 8:00 đến 22:00</small>
                         </div>
                     </div>
                 </div>
@@ -315,9 +315,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         <div class="feature-icon-box">
                             <i class="bi bi-headset"></i>
                         </div>
-                        <h4 class="feature-title">Hỗ Trợ Tận Tâm 24/7</h4>
+                        <h4 class="feature-title">Hỗ Trợ Tận Tâm</h4>
                         <p class="feature-desc">
-                            Đội ngũ tư vấn viên và kỹ thuật viên chuyên nghiệp luôn sẵn sàng hỗ trợ giải đáp mọi thắc mắc trước, trong và sau khi mua sắm.
+                            Từ 8:00 đến 22:00 mỗi ngày, đội ngũ tư vấn viên và kỹ thuật viên sẵn sàng giải đáp thắc mắc trước, trong và sau khi mua sắm.
                         </p>
                     </div>
                 </div>
