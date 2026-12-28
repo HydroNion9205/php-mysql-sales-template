@@ -46,7 +46,10 @@ if (!$product) {
     exit;
 }
 
-$cartMessage = '';
+// Thông báo của lần thêm vào giỏ trước đó, chỉ hiện một lần
+$cartMessage = $_SESSION['flash_cart'] ?? '';
+unset($_SESSION['flash_cart']);
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
     $quantity = isset($_POST['quantity'])
         ? (int) $_POST['quantity']
@@ -71,6 +74,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
         $_SESSION['cart'][$productID] = $newQuantity;
         $cartMessage = 'Đã thêm sản phẩm vào giỏ hàng.';
     }
+
+    // Chuyển hướng sau POST để tải lại trang (F5) không thêm sản phẩm lần nữa
+    $_SESSION['flash_cart'] = $cartMessage;
+    header('Location: /product-detail.php?id=' . $productID);
+    exit;
 }
 
 $sqlImages = "
