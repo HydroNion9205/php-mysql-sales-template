@@ -102,7 +102,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 Đăng nhập
             </h1>
 
-            <?php if (isset($_GET['registered'])): ?>
+            <?php if (isset($_GET['registered']) && $errorMessage === ''): ?>
 
                 <div class="alert alert-success">
                     Đăng ký thành công.
