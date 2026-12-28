@@ -219,6 +219,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
             }
             $stmtProduct->close();
 
+            // Chỉ đặt hàng khi tổng tiền đúng bằng số khách đã thấy trên trang
+            if (($_POST['expected_total'] ?? '') !== number_format($orderTotal, 2, '.', '')) {
+                throw new Exception(
+                    'Giá hoặc sản phẩm trong giỏ vừa thay đổi nên đơn hàng chưa được đặt.'
+                    . ' Tổng tiền mới là ' . number_format($orderTotal, 0, ',', '.') . ' đ.'
+                    . ' Vui lòng kiểm tra lại rồi bấm "Xác nhận đặt hàng".'
+                );
+            }
+
             /*
              * 2. Xác định khách hàng.
              */
@@ -376,6 +385,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     </h2>
                     <form method="post">
                         <?= csrf_field() ?>
+                        <input
+                            type="hidden"
+                            name="expected_total"
+                            value="<?= number_format((float) $total, 2, '.', '') ?>"
+                        >
                         <?php if ($isLoggedIn): ?>
                             <div class="mb-3">
                                 <label class="form-label">
