@@ -266,8 +266,17 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
         <?php render_pagination('/products.php', $filters, $page, $totalPages); ?>
     <?php else: ?>
-        <div class="alert alert-info">
-            Hiện chưa có sản phẩm nào để hiển thị.
+        <div class="alert alert-info text-break">
+            <?php if ($keyword !== ''): ?>
+                Không tìm thấy sản phẩm nào khớp với "<?= htmlspecialchars($keyword) ?>"<?= $categoryID > 0 || $priceRange !== '' ? ' và các bộ lọc đang chọn' : '' ?>.
+                Bạn thử từ khóa ngắn hơn hoặc
+                <a href="/products.php" class="alert-link">xem tất cả sản phẩm</a>.
+            <?php elseif ($categoryID > 0 || $priceRange !== ''): ?>
+                Không có sản phẩm nào khớp với các bộ lọc đang chọn. Bạn thử đổi bộ lọc hoặc
+                <a href="/products.php" class="alert-link">xem tất cả sản phẩm</a>.
+            <?php else: ?>
+                Hiện chưa có sản phẩm nào để hiển thị.
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </main>

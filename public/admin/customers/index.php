@@ -75,7 +75,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <p class="text-muted">Tìm thấy <strong><?= $totalCustomers ?></strong> khách hàng.</p>
 
     <?php if ($result->num_rows === 0): ?>
-        <div class="alert alert-info">
+        <div class="alert alert-info text-break">
             <?= $keyword === ''
                 ? 'Chưa có khách hàng nào đăng ký tài khoản.'
                 : 'Không tìm thấy khách hàng nào khớp với "' . htmlspecialchars($keyword) . '".' ?>
