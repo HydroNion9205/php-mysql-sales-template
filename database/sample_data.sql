@@ -4,13 +4,13 @@
 -- ===================================================
 
 SET NAMES utf8mb4;
-USE ql_banhang;
+-- Không ghi cứng tên CSDL: MySQL chạy script này trong CSDL MYSQL_DATABASE (.env)
 
 -- 1. Đảm bảo cột Role tồn tại trong bảng customers
 SET @col_exists = 0;
 SELECT COUNT(*) INTO @col_exists 
 FROM information_schema.COLUMNS 
-WHERE TABLE_SCHEMA = 'ql_banhang' 
+WHERE TABLE_SCHEMA = DATABASE() 
   AND TABLE_NAME = 'customers' 
   AND COLUMN_NAME = 'Role';
 
@@ -23,7 +23,7 @@ DEALLOCATE PREPARE stmt;
 
 -- 2. Thêm hoặc cập nhật tài khoản Quản trị viên mẫu
 -- Tài khoản 1: admin@admin.com (Mật khẩu: admin)
--- Tài khoản 2: admin@cuahang.vn (Mật khẩu: admin hoặc admin123)
+-- Tài khoản 2: admin@cuahang.vn (Mật khẩu: admin)
 INSERT INTO customers (CustomerName, ContactName, Address, City, PostalCode, Country, Phone, Email, PasswordHash, Role)
 VALUES 
     ('Quản Trị Viên', 'Admin System', '01 Đại Lộ Khoa Học', 'TP. Hồ Chí Minh', '700000', 'Việt Nam', '0909999888', 'admin@admin.com', '$2y$10$3LdFOAdhurM/0hHJ7nyPR.bTVVulgGwXEBGMNnDiW3d00bmaFXFTW', 'admin'),
@@ -32,9 +32,6 @@ ON DUPLICATE KEY UPDATE
     Role = 'admin', 
     PasswordHash = VALUES(PasswordHash), 
     CustomerName = 'Quản Trị Viên';
-
--- Cập nhật quyền admin cho tài khoản người dùng hiện tại nếu có
-UPDATE customers SET Role = 'admin' WHERE Email = 'hydronion14598@gmail.com';
 
 -- 3. Bổ sung sản phẩm mẫu để đủ ít nhất 8 sản phẩm cho lưới 4 cột x 2 hàng
 INSERT INTO products (ProductID, ProductCode, ProductName, Description, Unit, Price, StockQuantity, IsActive, SupplierID, CategoryID)

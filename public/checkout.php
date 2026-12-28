@@ -337,6 +337,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         Thông tin khách hàng
                     </h2>
                     <form method="post">
+                        <?= csrf_field() ?>
                         <?php if ($isLoggedIn): ?>
                             <div class="mb-3">
                                 <label class="form-label">

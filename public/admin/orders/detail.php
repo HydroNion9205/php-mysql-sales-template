@@ -277,6 +277,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     <?php if (!empty($nextStatuses)): ?>
                         <hr>
                         <form method="post">
+                            <?= csrf_field() ?>
                             <div class="mb-3">
                                 <label for="status" class="form-label">
                                     Cập nhật trạng thái

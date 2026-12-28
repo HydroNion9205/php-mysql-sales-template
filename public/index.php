@@ -296,6 +296,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     <div class="product-actions">
                                         <!-- Form Thêm trực tiếp vào giỏ -->
                                         <form method="post" action="/cart.php" class="flex-grow-1">
+                                            <?= csrf_field() ?>
                                             <input type="hidden" name="product_id" value="<?= (int) $product['ProductID'] ?>">
                                             <input type="hidden" name="quantity" value="1">
                                             <button

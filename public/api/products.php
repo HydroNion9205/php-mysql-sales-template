@@ -3,8 +3,8 @@ require_once '/var/www/src/config/database.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$keyword = trim($_GET['keyword'] ?? '');
-$categoryID = (int) ($_GET['category'] ?? 0);
+$keyword = is_string($_GET['keyword'] ?? null) ? trim($_GET['keyword']) : '';
+$categoryID = is_string($_GET['category'] ?? null) ? (int) $_GET['category'] : 0;
 
 $sql = "
     SELECT
