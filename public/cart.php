@@ -210,7 +210,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 Cập nhật giỏ hàng
             </button>
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle cart-table">
                     <thead>
                         <tr>
                             <th>Sản phẩm</th>
@@ -242,10 +242,10 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         </div>
                                     </div>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" data-label="Đơn giá">
                                     <?= number_format((float) $item['Price'], 0, ',', '.') ?> đ
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center" data-label="Số lượng">
                                     <input
                                         type="number"
                                         name="quantities[<?= (int) $item['ProductID'] ?>]"
@@ -257,7 +257,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         style="width: 90px;"
                                     >
                                 </td>
-                                <td class="text-end fw-bold">
+                                <td class="text-end fw-bold" data-label="Thành tiền">
                                     <?= number_format((float) $item['Subtotal'], 0, ',', '.') ?> đ
                                 </td>
                                 <td class="text-center">
