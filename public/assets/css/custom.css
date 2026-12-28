@@ -10,6 +10,7 @@
     --accent-color: #ff7a00;          /* Cam điểm nhấn năng động */
     --accent-hover: #e06900;
     --accent-light: #fff7ed;
+    --accent-text: #c2410c;           /* Cam đậm để chữ dễ đọc trên nền sáng */
     --dark-color: #0f172a;            /* Slate 900 nền tối */
     --dark-surface: #1e293b;          /* Slate 800 */
     --body-bg: #f8fafc;               /* Slate 50 nền trang */
@@ -62,7 +63,7 @@ a:hover {
 .btn-accent {
     background-color: var(--accent-color);
     border-color: var(--accent-color);
-    color: #ffffff;
+    color: var(--dark-color);
     font-weight: 600;
     transition: var(--transition);
 }
@@ -71,9 +72,22 @@ a:hover {
 .btn-accent:focus {
     background-color: var(--accent-hover);
     border-color: var(--accent-hover);
-    color: #ffffff;
+    color: var(--dark-color);
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgba(255, 122, 0, 0.35);
+}
+
+/* Bootstrap lấy màu từ các biến này khi chọn nút bằng bàn phím hoặc đang nhấn nút */
+.btn-accent,
+.cart-btn,
+.btn-add-cart {
+    --bs-btn-hover-color: var(--dark-color);
+    --bs-btn-hover-bg: var(--accent-hover);
+    --bs-btn-hover-border-color: var(--accent-hover);
+    --bs-btn-active-color: var(--dark-color);
+    --bs-btn-active-bg: var(--accent-hover);
+    --bs-btn-active-border-color: var(--accent-hover);
+    --bs-btn-focus-shadow-rgb: 255, 122, 0;
 }
 
 .btn-primary {
@@ -121,7 +135,7 @@ a:hover {
 .cart-btn {
     background-color: var(--accent-color);
     border-color: var(--accent-color);
-    color: #ffffff !important;
+    color: var(--dark-color) !important;
     font-weight: 600;
     padding: 0.4rem 0.85rem;
     border-radius: 9999px;
@@ -137,7 +151,7 @@ a:hover {
 
 .cart-badge {
     background-color: #ffffff !important;
-    color: var(--accent-color) !important;
+    color: var(--accent-text) !important;
     font-weight: 700;
     font-size: 0.75rem;
     padding: 0.25em 0.55em;
@@ -330,7 +344,7 @@ a:hover {
 
 .category-card:hover .category-icon-wrapper {
     background: var(--accent-color);
-    color: #ffffff;
+    color: var(--dark-color);
     transform: scale(1.1);
 }
 
@@ -476,7 +490,7 @@ a:hover {
 
 .btn-add-cart {
     background-color: var(--accent-light);
-    color: var(--accent-color);
+    color: var(--accent-text);
     border: 1px solid var(--accent-color);
     font-weight: 600;
     border-radius: var(--radius-sm);
@@ -491,7 +505,7 @@ a:hover {
 
 .btn-add-cart:hover {
     background-color: var(--accent-color);
-    color: #ffffff;
+    color: var(--dark-color);
     box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
@@ -664,7 +678,7 @@ a:hover {
 
 .social-icon-btn:hover {
     background: var(--accent-color);
-    color: #ffffff;
+    color: var(--dark-color);
     transform: translateY(-2px);
 }
 
