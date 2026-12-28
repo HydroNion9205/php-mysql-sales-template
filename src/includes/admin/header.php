@@ -19,6 +19,8 @@
     <script
         src="/assets/vendor/bootstrap/bootstrap.bundle.min.js">
     </script>
+
+    <script src="/assets/js/form-messages.js" defer></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100">

@@ -28,5 +28,8 @@
     <script
         src="/assets/vendor/bootstrap/bootstrap.bundle.min.js">
     </script>
+
+    <!-- Thông báo tiếng Việt cho các ô nhập chưa hợp lệ -->
+    <script src="/assets/js/form-messages.js" defer></script>
 </head>
 <body>
