@@ -45,6 +45,32 @@ $sqlSuppliers = "
 ";
 $suppliers = $conn->query($sqlSuppliers);
 
+// Các ô thông tin trong form và cột tương ứng
+$formFields = [
+    'product_code'   => 'ProductCode',
+    'product_name'   => 'ProductName',
+    'description'    => 'Description',
+    'unit'           => 'Unit',
+    'price'          => 'Price',
+    'stock_quantity' => 'StockQuantity',
+    'category_id'    => 'CategoryID',
+    'supplier_id'    => 'SupplierID',
+    'is_active'      => 'IsActive'
+];
+
+/*
+ * Các nút thao tác với ảnh sẽ tải lại trang. Nhớ tạm phần đang sửa trong phiên
+ * để điền lại vào form sau khi chuyển hướng.
+ */
+$redirectKeepingEdits = function (string $resultParam) use ($productID, $formFields): never {
+    $_SESSION['product_draft'] = [
+        'product_id' => $productID,
+        'fields'     => array_intersect_key($_POST, $formFields)
+    ];
+    header('Location: /admin/products/edit.php?id=' . $productID . '&' . $resultParam . '=1');
+    exit;
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // -------------------------------------------------------------------------
@@ -136,8 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 unlink($filePath);
             }
 
-            header('Location: /admin/products/edit.php?id=' . $productID . '&image_deleted=1');
-            exit;
+            $redirectKeepingEdits('image_deleted');
 
         } catch (Throwable $e) {
             $conn->rollback();
@@ -160,8 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             add_product_images($conn, $productID, $product['ProductName'], $newImages);
             $conn->commit();
 
-            header('Location: /admin/products/edit.php?id=' . $productID . '&images_added=1');
-            exit;
+            $redirectKeepingEdits('images_added');
         } catch (Throwable $e) {
             $conn->rollback();
             $error = $e->getMessage();
@@ -206,8 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $conn->commit();
 
-            header('Location: /admin/products/edit.php?id=' . $productID . '&primary_updated=1');
-            exit;
+            $redirectKeepingEdits('primary_updated');
 
         } catch (Throwable $e) {
             $conn->rollback();
@@ -338,10 +361,28 @@ $stmtImages->bind_param('i', $productID);
 $stmtImages->execute();
 $productImages = $stmtImages->get_result();
 
-$selectedCategoryID = $_POST['category_id'] ?? $product['CategoryID'];
-$selectedSupplierID = $_POST['supplier_id'] ?? $product['SupplierID'];
-$currentIsActive = ($_SERVER['REQUEST_METHOD'] === 'POST')
-    ? (isset($_POST['is_active']) ? 1 : 0)
+// Dữ liệu đang sửa: từ form vừa gửi, hoặc phần nhớ tạm trước khi chuyển hướng
+$draft = $_SESSION['product_draft'] ?? null;
+unset($_SESSION['product_draft']);
+
+$formInput = $_POST;
+$hasUnsavedEdits = false;
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && ($draft['product_id'] ?? 0) === $productID) {
+    $formInput = $draft['fields'];
+
+    foreach ($formFields as $field => $column) {
+        // Trình duyệt gửi ký tự xuống dòng dạng CRLF
+        $newValue = str_replace("\r\n", "\n", (string) ($formInput[$field] ?? '0'));
+        $savedValue = str_replace("\r\n", "\n", (string) $product[$column]);
+        $hasUnsavedEdits = $hasUnsavedEdits || $newValue !== $savedValue;
+    }
+}
+
+$selectedCategoryID = $formInput['category_id'] ?? $product['CategoryID'];
+$selectedSupplierID = $formInput['supplier_id'] ?? $product['SupplierID'];
+$currentIsActive = !empty($formInput)
+    ? (isset($formInput['is_active']) ? 1 : 0)
     : (int) $product['IsActive'];
 
 require_once '/var/www/src/includes/admin/header.php';
@@ -375,6 +416,12 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     <?php endif; ?>
 
+    <?php if ($hasUnsavedEdits): ?>
+        <div class="alert alert-warning">
+            Các thông tin bạn đang sửa chưa được lưu. Bấm "Cập nhật sản phẩm" để lưu.
+        </div>
+    <?php endif; ?>
+
     <form method="post" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <!--
@@ -394,7 +441,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     id="productCode"
                     name="product_code"
                     maxlength="50"
-                    value="<?= htmlspecialchars($_POST['product_code'] ?? $product['ProductCode']) ?>"
+                    value="<?= htmlspecialchars($formInput['product_code'] ?? $product['ProductCode']) ?>"
                     required
                 >
             </div>
@@ -407,7 +454,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     id="productName"
                     name="product_name"
                     maxlength="255"
-                    value="<?= htmlspecialchars($_POST['product_name'] ?? $product['ProductName']) ?>"
+                    value="<?= htmlspecialchars($formInput['product_name'] ?? $product['ProductName']) ?>"
                     required
                 >
             </div>
@@ -420,7 +467,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 id="description"
                 name="description"
                 rows="3"
-            ><?= htmlspecialchars($_POST['description'] ?? $product['Description'] ?? '') ?></textarea>
+            ><?= htmlspecialchars($formInput['description'] ?? $product['Description'] ?? '') ?></textarea>
         </div>
 
         <div class="row">
@@ -432,7 +479,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     id="unit"
                     name="unit"
                     maxlength="20"
-                    value="<?= htmlspecialchars($_POST['unit'] ?? $product['Unit'] ?? '') ?>"
+                    value="<?= htmlspecialchars($formInput['unit'] ?? $product['Unit'] ?? '') ?>"
                 >
             </div>
 
@@ -446,7 +493,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     class="form-control"
                     id="price"
                     name="price"
-                    value="<?= htmlspecialchars($_POST['price'] ?? $product['Price']) ?>"
+                    value="<?= htmlspecialchars($formInput['price'] ?? $product['Price']) ?>"
                     required
                 >
             </div>
@@ -460,7 +507,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     id="stockQuantity"
                     name="stock_quantity"
                     max="2147483647"
-                    value="<?= htmlspecialchars($_POST['stock_quantity'] ?? $product['StockQuantity']) ?>"
+                    value="<?= htmlspecialchars($formInput['stock_quantity'] ?? $product['StockQuantity']) ?>"
                     required
                 >
             </div>
