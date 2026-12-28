@@ -108,11 +108,10 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     <div class="position-relative d-inline-block">
                         <div class="p-4 rounded-4 shadow-lg" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15);">
                             <img
-                                src="/uploads/products/product-51db0c19f4a8cb30.webp"
-                                alt="Sản phẩm công nghệ cao cấp"
+                                src="/assets/images/hero-monitor.webp"
+                                alt="Màn hình Gaming Asus ROG Swift OLED"
                                 class="img-fluid rounded-3"
                                 style="max-height: 280px; object-fit: contain; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.4));"
-                                onerror="this.onerror=null; this.src='/uploads/products/phone-a-1.jpg';"
                             >
                             <div class="mt-3 text-start">
                                 <div class="badge bg-warning text-dark fw-bold mb-1">MỚI RA MẮT</div>
