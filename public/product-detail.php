@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/cart.php';
 
 $productID = isset($_GET['id'])
     ? (int) $_GET['id']
@@ -47,7 +48,7 @@ if (!$product) {
 }
 
 // Thông báo của lần thêm vào giỏ trước đó, chỉ hiện một lần
-$cartMessage = $_SESSION['flash_cart'] ?? '';
+$cartMessage = $_SESSION['flash_cart'] ?? null;
 unset($_SESSION['flash_cart']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
@@ -61,22 +62,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart'])) {
 
     $stockQuantity = (int) $product['StockQuantity'];
 
-    if ($stockQuantity <= 0) {
-        $cartMessage = 'Sản phẩm hiện đã hết hàng.';
-    } else {
-        $currentQuantity = $_SESSION['cart'][$productID] ?? 0;
-        $newQuantity = $currentQuantity + $quantity;
-
-        if ($newQuantity > $stockQuantity) {
-            $newQuantity = $stockQuantity;
-        }
-
-        $_SESSION['cart'][$productID] = $newQuantity;
-        $cartMessage = 'Đã thêm sản phẩm vào giỏ hàng.';
+    // Khi hết hàng, trang đã có sẵn thông báo nên không cần báo thêm
+    if ($stockQuantity > 0) {
+        $_SESSION['flash_cart'] = add_to_cart(
+            $productID,
+            $product['ProductName'],
+            $quantity,
+            $stockQuantity
+        );
     }
 
     // Chuyển hướng sau POST để tải lại trang (F5) không thêm sản phẩm lần nữa
-    $_SESSION['flash_cart'] = $cartMessage;
     header('Location: /product-detail.php?id=' . $productID);
     exit;
 }
@@ -195,9 +191,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 <dd class="col-sm-8"><?= (int) $product['StockQuantity'] ?></dd>
             </dl>
 
-            <?php if ($cartMessage !== ''): ?>
-                <div class="alert alert-info">
-                    <?= htmlspecialchars($cartMessage) ?>
+            <?php if ($cartMessage !== null): ?>
+                <div class="alert alert-<?= $cartMessage['type'] ?>">
+                    <?= htmlspecialchars($cartMessage['text']) ?>
                 </div>
             <?php endif; ?>
 

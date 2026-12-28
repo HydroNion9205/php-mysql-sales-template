@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/cart.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Nút "Tiến hành đặt hàng" cũng lưu số lượng đang nhập trước khi chuyển trang
@@ -60,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($productID > 0) {
             $sqlStock = "
-                SELECT StockQuantity
+                SELECT ProductName, StockQuantity
                 FROM products
                 WHERE ProductID = ?
                   AND IsActive = 1
@@ -73,10 +74,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stockResult->free();
             $stmtStock->close();
 
-            if ($stockRow && (int)$stockRow['StockQuantity'] > 0) {
-                $stockQuantity = (int)$stockRow['StockQuantity'];
-                $currentQuantity = $_SESSION['cart'][$productID] ?? 0;
-                $_SESSION['cart'][$productID] = min($currentQuantity + $quantity, $stockQuantity);
+            if ($stockRow) {
+                $cartMessage = add_to_cart(
+                    $productID,
+                    $stockRow['ProductName'],
+                    $quantity,
+                    (int) $stockRow['StockQuantity']
+                );
+
+                // Thêm đủ số lượng thì giỏ hàng đã cho thấy kết quả, chỉ báo khi bị thiếu
+                if ($cartMessage['type'] === 'warning') {
+                    $_SESSION['flash_cart'] = $cartMessage;
+                }
             }
         }
 
@@ -93,6 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 }
+
+// Thông báo của lần thêm vào giỏ trước đó, chỉ hiện một lần
+$cartMessage = $_SESSION['flash_cart'] ?? null;
+unset($_SESSION['flash_cart']);
 
 $cart = $_SESSION['cart'] ?? [];
 $cartItems = [];
@@ -155,6 +168,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
             Các sản phẩm bạn đã chọn.
         </p>
     </div>
+
+    <?php if ($cartMessage !== null): ?>
+        <div class="alert alert-<?= $cartMessage['type'] ?>">
+            <?= htmlspecialchars($cartMessage['text']) ?>
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($removedProducts)): ?>
         <div class="alert alert-warning">
