@@ -247,17 +247,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
                 $stmtCustomer->close();
             }
 
+            // Lưu nơi giao hàng vào đơn để đơn sau không làm đổi địa chỉ đơn trước
             $status = 'Pending';
             $sqlOrder = "
                 INSERT INTO orders
-                    (TotalAmount, Status, CustomerID)
-                VALUES (?, ?, ?)
+                    (TotalAmount, Status, ShippingPhone, ShippingAddress, CustomerID)
+                VALUES (?, ?, ?, ?, ?)
             ";
             $stmtOrder = $conn->prepare($sqlOrder);
             $stmtOrder->bind_param(
-                'dsi',
+                'dsssi',
                 $orderTotal,
                 $status,
+                $phone,
+                $address,
                 $customerID
             );
             $stmtOrder->execute();

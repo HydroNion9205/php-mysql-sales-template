@@ -10,7 +10,7 @@ $sql = "
         o.TotalAmount,
         o.Status,
         c.CustomerName,
-        c.Phone
+        COALESCE(o.ShippingPhone, c.Phone) AS Phone
     FROM
         orders AS o,
         customers AS c

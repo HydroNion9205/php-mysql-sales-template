@@ -96,6 +96,8 @@ CREATE TABLE orders (
     OrderDate DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     TotalAmount DECIMAL(12,2) NOT NULL DEFAULT 0,
     Status VARCHAR(30) NOT NULL DEFAULT 'Pending',
+    ShippingPhone VARCHAR(20),
+    ShippingAddress VARCHAR(200),
     CustomerID INT NOT NULL,
     EmployeeID INT,
     ShipperID INT,

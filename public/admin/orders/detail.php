@@ -20,8 +20,8 @@ $sqlOrder = "
         o.Status,
         c.CustomerName,
         c.ContactName,
-        c.Phone,
-        c.Address,
+        COALESCE(o.ShippingPhone, c.Phone) AS Phone,
+        COALESCE(o.ShippingAddress, c.Address) AS Address,
         c.City,
         c.PostalCode,
         c.Country

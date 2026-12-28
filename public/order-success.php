@@ -23,8 +23,8 @@ $sqlOrder = "
         o.TotalAmount,
         o.Status,
         c.CustomerName,
-        c.Phone,
-        c.Address
+        COALESCE(o.ShippingPhone, c.Phone) AS Phone,
+        COALESCE(o.ShippingAddress, c.Address) AS Address
     FROM orders o, customers c
     WHERE o.CustomerID = c.CustomerID
       AND o.OrderID = ?
