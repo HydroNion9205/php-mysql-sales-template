@@ -3,6 +3,7 @@ require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
 require_once '/var/www/src/includes/format.php';
+require_once '/var/www/src/includes/order.php';
 
 $pageTitle = 'Đặt hàng';
 $cart = $_SESSION['cart'] ?? [];
@@ -478,6 +479,19 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             ><?= htmlspecialchars($address) ?></textarea>
                         </div>
 
+                        <div class="border rounded bg-light p-3 mb-3">
+                            <h3 class="h6">Giao hàng và thanh toán</h3>
+                            <p class="mb-1">
+                                <i class="bi bi-truck me-1"></i>
+                                Dự kiến giao <strong><?= delivery_estimate() ?></strong>,
+                                miễn phí giao hàng.
+                            </p>
+                            <p class="mb-0">
+                                <i class="bi bi-cash-coin me-1"></i>
+                                Bạn trả tiền mặt khi nhận hàng (COD).
+                            </p>
+                        </div>
+
                         <button
                             type="submit"
                             name="place_order"
@@ -515,7 +529,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         </div>
                     <?php endforeach; ?>
 
-                    <div class="d-flex justify-content-between fw-bold fs-5 pt-3">
+                    <div class="d-flex justify-content-between pt-3">
+                        <span>Phí giao hàng</span>
+                        <span>Miễn phí</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 pt-2">
                         <span>Tổng cộng</span>
                         <span>
                             <?= format_price($total) ?>

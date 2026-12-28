@@ -67,12 +67,9 @@
                     </li>
                 </ul>
                 <div class="mt-3">
-                    <span class="d-block text-white small fw-bold mb-2">THANH TOÁN AN TOÀN</span>
+                    <span class="d-block text-white small fw-bold mb-2">THANH TOÁN</span>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="payment-badge"><i class="bi bi-credit-card-2-front"></i> VISA</span>
-                        <span class="payment-badge"><i class="bi bi-credit-card"></i> Master</span>
-                        <span class="payment-badge"><i class="bi bi-wallet2"></i> MoMo</span>
-                        <span class="payment-badge"><i class="bi bi-cash-coin"></i> COD</span>
+                        <span class="payment-badge"><i class="bi bi-cash-coin"></i> Tiền mặt khi nhận hàng (COD)</span>
                     </div>
                 </div>
             </div>

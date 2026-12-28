@@ -17,6 +17,10 @@ const ORDER_STATUS_BADGES = [
     'Cancelled' => 'bg-secondary'
 ];
 
+// Số ngày giao hàng dự kiến, tính từ ngày đặt
+const DELIVERY_MIN_DAYS = 2;
+const DELIVERY_MAX_DAYS = 4;
+
 function order_status_label(string $status): string
 {
     return ORDER_STATUS_LABELS[$status] ?? $status;
@@ -33,6 +37,18 @@ function order_status_badge(string $status): string
 function format_order_date(string $orderDate): string
 {
     return date('d/m/Y H:i', strtotime($orderDate));
+}
+
+/*
+ * Khoảng ngày giao hàng dự kiến của một đơn, hoặc của đơn đặt ngay bây giờ.
+ * Ghi rõ múi giờ vì PHP mặc định dùng UTC, từ 0 đến 7 giờ sáng sẽ lệch một ngày.
+ */
+function delivery_estimate(string $orderDate = 'now'): string
+{
+    $orderedAt = new DateTimeImmutable($orderDate, new DateTimeZone('Asia/Ho_Chi_Minh'));
+
+    return 'từ ' . $orderedAt->modify('+' . DELIVERY_MIN_DAYS . ' days')->format('d/m/Y')
+        . ' đến ' . $orderedAt->modify('+' . DELIVERY_MAX_DAYS . ' days')->format('d/m/Y');
 }
 
 /*

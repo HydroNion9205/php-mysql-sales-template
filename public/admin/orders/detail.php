@@ -306,6 +306,12 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <strong>Ngày đặt:</strong>
                         <?= htmlspecialchars(format_order_date($order['OrderDate'])) ?>
                     </p>
+                    <?php if (!empty($allowedTransitions[$order['Status']])): ?>
+                        <p>
+                            <strong>Dự kiến giao:</strong>
+                            <?= delivery_estimate($order['OrderDate']) ?>
+                        </p>
+                    <?php endif; ?>
                     <p>
                         <strong>Trạng thái:</strong>
                         <?= htmlspecialchars(order_status_label($order['Status'])) ?>

@@ -28,6 +28,16 @@ function render_order_info(array $order, array $orderItems): void
                 <strong>Ngày đặt:</strong>
                 <?= htmlspecialchars(format_order_date($order['OrderDate'])) ?>
             </p>
+            <?php if (!in_array($order['Status'], ['Completed', 'Cancelled'], true)): ?>
+                <p>
+                    <strong>Dự kiến giao:</strong>
+                    <?= delivery_estimate($order['OrderDate']) ?>
+                </p>
+            <?php endif; ?>
+            <p>
+                <strong>Thanh toán:</strong>
+                Tiền mặt khi nhận hàng (COD)
+            </p>
             <?php if ($order['ShipperName'] !== null): ?>
                 <p>
                     <strong>Đơn vị giao hàng:</strong>
@@ -58,6 +68,10 @@ function render_order_info(array $order, array $orderItems): void
                         <div class="flex-shrink-0"><?= format_price($item['Subtotal']) ?></div>
                     </li>
                 <?php endforeach; ?>
+                <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                    <span>Phí giao hàng</span>
+                    <span class="flex-shrink-0">Miễn phí</span>
+                </li>
                 <li class="list-group-item px-0 d-flex justify-content-between gap-3 fw-bold">
                     <span>Tổng cộng</span>
                     <span class="flex-shrink-0"><?= format_price($order['TotalAmount']) ?></span>

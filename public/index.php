@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/order.php';
 require_once '/var/www/src/includes/frontend/product_card.php';
 
 $pageTitle = 'Cửa Hàng Của Tôi - Thiết Bị Công Nghệ Chính Hãng & Giá Tốt';
@@ -135,8 +136,8 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             <i class="bi bi-truck"></i>
                         </div>
                         <div>
-                            <h6 class="fw-bold mb-0 fs-6">Giao hàng 2H</h6>
-                            <small class="text-muted">Nhanh chóng & an toàn</small>
+                            <h6 class="fw-bold mb-0 fs-6">Miễn phí giao hàng</h6>
+                            <small class="text-muted">Dự kiến <?= DELIVERY_MIN_DAYS ?> đến <?= DELIVERY_MAX_DAYS ?> ngày</small>
                         </div>
                     </div>
                 </div>
@@ -278,9 +279,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         <div class="feature-icon-box">
                             <i class="bi bi-truck"></i>
                         </div>
-                        <h4 class="feature-title">Giao Hàng Siêu Tốc</h4>
+                        <h4 class="feature-title">Miễn Phí Giao Hàng</h4>
                         <p class="feature-desc">
-                            Vận chuyển nhanh chóng toàn quốc. Hỗ trợ giao hỏa tốc 2 giờ tại các thành phố lớn, đóng gói chống sốc an toàn chuyên nghiệp.
+                            Giao hàng toàn quốc, dự kiến <?= DELIVERY_MIN_DAYS ?> đến <?= DELIVERY_MAX_DAYS ?> ngày sau khi đặt. Hàng được đóng gói chống sốc an toàn.
                         </p>
                     </div>
                 </div>
@@ -302,9 +303,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         <div class="feature-icon-box">
                             <i class="bi bi-shield-check"></i>
                         </div>
-                        <h4 class="feature-title">Thanh Toán An Toàn</h4>
+                        <h4 class="feature-title">Thanh Toán Khi Nhận Hàng</h4>
                         <p class="feature-desc">
-                            Đa dạng hình thức thanh toán: Chuyển khoản, Thẻ tín dụng, Ví điện tử hoặc Thanh toán khi nhận hàng (COD), bảo mật dữ liệu tuyệt đối.
+                            Bạn trả tiền mặt khi nhận được hàng (COD), không cần chuyển khoản trước hay nhập thông tin thẻ trên web.
                         </p>
                     </div>
                 </div>
