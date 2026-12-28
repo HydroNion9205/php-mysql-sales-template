@@ -343,11 +343,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         </p>
                     </div>
                     <div class="col-lg-5">
-                        <form class="d-flex flex-column flex-sm-row gap-2" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký! Mã ưu đãi WELCOME10 đã được gửi đến email của bạn.'); this.reset();">
+                        <form class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row gap-2" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký! Mã ưu đãi WELCOME10 đã được gửi đến email của bạn.'); this.reset();">
                             <input
                                 type="email"
                                 class="form-control form-control-lg border-0 shadow-sm"
-                                placeholder="Nhập email của bạn..."
+                                placeholder="Email của bạn"
                                 required
                             >
                             <button type="submit" class="btn btn-accent btn-lg px-4 flex-shrink-0">
