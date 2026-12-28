@@ -2,16 +2,10 @@
 require_once '/var/www/src/config/session.php';
 
 /*
- * Chỉ xóa dữ liệu xác thực khách hàng.
- * Session còn được sử dụng cho giỏ hàng.
+ * Xóa toàn bộ dữ liệu phiên, kể cả giỏ hàng và các đơn vừa đặt,
+ * để người dùng sau trên cùng máy không xem được.
  */
-unset(
-    $_SESSION['customer_id'],
-    $_SESSION['customer_name'],
-    $_SESSION['customer_role'],
-    $_SESSION['is_admin']
-);
-
+$_SESSION = [];
 session_regenerate_id(true);
 
 header('Location: /');
