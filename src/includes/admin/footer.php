@@ -1,7 +1,7 @@
-<footer class="mt-5 p-4 bg-dark text-white text-center">
-    <p class="mb-0">
+<footer class="mt-auto pt-5">
+    <div class="p-4 bg-dark text-white text-center">
         Hệ thống quản lý bán hàng
-    </p>
+    </div>
 </footer>
 
 </body>

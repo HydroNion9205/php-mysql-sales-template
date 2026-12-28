@@ -21,7 +21,7 @@
     </script>
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
 <div class="p-5 bg-primary text-white text-center">
     <h1>Hệ thống quản lý bán hàng</h1>
