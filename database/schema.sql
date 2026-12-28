@@ -36,6 +36,17 @@ CREATE TABLE customers (
 ) CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
+-- Các lần đăng nhập sai, dùng để tạm khóa khi thử mật khẩu quá nhiều
+CREATE TABLE login_attempts (
+    AttemptID INT AUTO_INCREMENT PRIMARY KEY,
+    Email VARCHAR(255) NOT NULL,
+    IpAddress VARCHAR(45) NOT NULL,
+    AttemptedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_login_attempts_lookup (Email, IpAddress, AttemptedAt)
+) CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE employees (
     EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
     LastName VARCHAR(50) NOT NULL,

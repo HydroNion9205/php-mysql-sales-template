@@ -2,6 +2,7 @@
 
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/login_throttle.php';
 
 $pageTitle = 'Đăng nhập';
 
@@ -11,6 +12,7 @@ if (isset($_SESSION['customer_id'])) {
 }
 
 $email = '';
+$inputAccount = '';
 $errorMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errorMessage = 'Vui lòng nhập email hoặc tài khoản và mật khẩu.';
     } elseif (strtolower($inputAccount) !== 'admin' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errorMessage = 'Email không hợp lệ.';
+    } elseif (($lockMinutes = login_lock_minutes($conn, $email, $_SERVER['REMOTE_ADDR'])) > 0) {
+        $errorMessage = 'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau '
+            . $lockMinutes . ' phút.';
     } else {
 
         $sql = "
@@ -56,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             && password_verify($password, $customer['PasswordHash']);
 
         if ($customer && $isPasswordValid) {
+            clear_failed_logins($conn, $email, $_SERVER['REMOTE_ADDR']);
             session_regenerate_id(true);
 
             $_SESSION['customer_id'] = (int) $customer['CustomerID'];
@@ -75,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
 
         } else {
+            record_failed_login($conn, $email, $_SERVER['REMOTE_ADDR']);
             $errorMessage = 'Email/Tài khoản hoặc mật khẩu không đúng.';
         }
     }
@@ -129,8 +136,8 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                         class="form-control"
                         id="email"
                         name="email"
-                        value="<?= htmlspecialchars($email) ?>"
-                        placeholder="Nhập admin hoặc email..."
+                        value="<?= htmlspecialchars($inputAccount) ?>"
+                        placeholder="Nhập email..."
                         required
                     >
 
