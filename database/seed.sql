@@ -70,6 +70,15 @@ VALUES
     (1, 18500000.00, 2, 2),
     (2, 450000.00, 3, 3);
 
+-- Trừ tồn kho của các đơn hàng mẫu như khi khách đặt hàng thật
+UPDATE products p
+INNER JOIN (
+    SELECT ProductID, SUM(Quantity) AS SoldQuantity
+    FROM orderdetail
+    GROUP BY ProductID
+) AS sold ON sold.ProductID = p.ProductID
+SET p.StockQuantity = p.StockQuantity - sold.SoldQuantity;
+
 -- Tính lại tổng tiền cho các đơn hàng mẫu từ chi tiết đơn hàng
 UPDATE orders o
 SET TotalAmount = (
