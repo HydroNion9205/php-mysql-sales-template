@@ -48,6 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['add_to_cart'])) {
         $productID = (int) ($_POST['product_id'] ?? 0);
         $quantity = max(1, (int) ($_POST['quantity'] ?? 1));
+        $cartMessage = [
+            'type' => 'warning',
+            'text' => 'Sản phẩm không tồn tại hoặc đã ngừng bán.'
+        ];
 
         if ($productID > 0) {
             $sqlStock = "
@@ -71,14 +75,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $quantity,
                     (int) $stockRow['StockQuantity']
                 );
-
-                // Thêm đủ số lượng thì giỏ hàng đã cho thấy kết quả, chỉ báo khi bị thiếu
-                if ($cartMessage['type'] === 'warning') {
-                    $_SESSION['flash_cart'] = $cartMessage;
-                }
             }
         }
 
+        // assets/js/add-to-cart.js gửi ngầm và tự hiện thông báo, không chuyển trang
+        if (($_SERVER['HTTP_ACCEPT'] ?? '') === 'application/json') {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode($cartMessage + ['count' => array_sum($_SESSION['cart'] ?? [])]);
+            exit;
+        }
+
+        $_SESSION['flash_cart'] = $cartMessage;
         header('Location: /cart.php');
         exit;
     }

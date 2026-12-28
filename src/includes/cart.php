@@ -22,7 +22,7 @@ function add_to_cart(int $productID, string $productName, int $quantity, int $st
     if ($added === $quantity) {
         return [
             'type' => 'info',
-            'text' => 'Đã thêm sản phẩm vào giỏ hàng.',
+            'text' => "Đã thêm \"$productName\" vào giỏ hàng.",
         ];
     }
 

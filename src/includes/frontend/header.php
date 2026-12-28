@@ -31,5 +31,8 @@
 
     <!-- Thông báo tiếng Việt cho các ô nhập chưa hợp lệ -->
     <script src="/assets/js/form-messages.js" defer></script>
+
+    <!-- Thêm vào giỏ hàng mà không rời trang đang xem -->
+    <script src="/assets/js/add-to-cart.js" defer></script>
 </head>
 <body>

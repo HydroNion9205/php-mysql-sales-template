@@ -79,5 +79,19 @@
         </div>
     </div>
 </footer>
+
+<!-- Thông báo sau khi thêm vào giỏ hàng, assets/js/add-to-cart.js điền nội dung -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="cart-toast" class="toast bg-white" role="status" aria-live="polite" aria-atomic="true">
+        <div class="toast-body d-flex align-items-start gap-2">
+            <i class="cart-toast-icon" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+                <div class="cart-toast-text"></div>
+                <a href="/cart.php" class="cart-toast-link fw-semibold"></a>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Đóng thông báo"></button>
+        </div>
+    </div>
+</div>
 </body>
 </html>
