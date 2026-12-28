@@ -9,7 +9,7 @@ $customerName = $_SESSION['customer_name'] ?? '';
 $isAdmin = !empty($_SESSION['is_admin'])
     || (isset($_SESSION['customer_role']) && $_SESSION['customer_role'] === 'admin');
 ?>
-<nav class="navbar navbar-expand-lg app-navbar sticky-top shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top shadow-sm">
     <div class="container">
         <!-- Logo & Thương hiệu -->
         <a class="navbar-brand" href="/">
