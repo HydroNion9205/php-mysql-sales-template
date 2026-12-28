@@ -1,6 +1,7 @@
 <?php
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/validation.php';
 
 $pageTitle = 'Đặt hàng';
 $cart = $_SESSION['cart'] ?? [];
@@ -133,6 +134,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
 
         if ($customerName === '' || $phone === '' || $address === '') {
             $errorMessage = 'Vui lòng nhập đầy đủ thông tin khách hàng.';
+        }
+    }
+
+    if ($errorMessage === '') {
+        $normalizedPhone = normalize_phone($phone);
+
+        if ($normalizedPhone === null) {
+            $errorMessage = PHONE_ERROR_MESSAGE;
+        } else {
+            $phone = $normalizedPhone;
         }
     }
 
@@ -387,10 +398,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 Số điện thoại
                             </label>
                             <input
-                                type="text"
+                                type="tel"
                                 class="form-control"
                                 id="phone"
                                 name="phone"
+                                autocomplete="tel"
+                                placeholder="Ví dụ: 0912345678"
                                 value="<?= htmlspecialchars($phone) ?>"
                                 required
                             >

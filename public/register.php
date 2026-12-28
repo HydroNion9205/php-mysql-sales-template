@@ -2,6 +2,7 @@
 
 require_once '/var/www/src/config/session.php';
 require_once '/var/www/src/config/database.php';
+require_once '/var/www/src/includes/validation.php';
 
 $pageTitle = 'Đăng ký tài khoản';
 
@@ -42,6 +43,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $errorMessage =
             'Email không hợp lệ.';
+
+    } elseif ($phone !== ''
+        && normalize_phone($phone) === null) {
+
+        $errorMessage = PHONE_ERROR_MESSAGE;
 
     } elseif (strlen($password) < 6) {
 
@@ -86,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'Email này đã được sử dụng.';
 
         } else {
+
+            $phone = $phone === ''
+                ? ''
+                : normalize_phone($phone);
 
             $passwordHash =
                 password_hash(
@@ -190,10 +200,12 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     </label>
 
                     <input
-                        type="text"
+                        type="tel"
                         class="form-control"
                         id="phone"
                         name="phone"
+                        autocomplete="tel"
+                        placeholder="Ví dụ: 0912345678"
                         value="<?= htmlspecialchars($phone) ?>"
                     >
                 </div>
