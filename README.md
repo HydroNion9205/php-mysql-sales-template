@@ -7,7 +7,8 @@ Dự án thực hành học phần Phát triển ứng dụng web mã nguồn m�
 
 **Khách hàng**
 - Trang chủ, danh sách sản phẩm có tìm kiếm, lọc theo danh mục và khoảng giá, sắp xếp, phân trang
-- Trang chi tiết sản phẩm có nhiều ảnh, giỏ hàng lưu trong session, thêm vào giỏ mà không rời trang đang xem
+- Trang chi tiết sản phẩm có nhiều ảnh, giỏ hàng lưu trong session, thêm vào giỏ mà không rời trang đang xem,
+  đổi số lượng trong giỏ thì giá tự cập nhật
 - Đặt hàng (khách vãng lai hoặc đã đăng nhập), kiểm tra tồn kho trong transaction
 - Địa chỉ giao hàng: chọn tỉnh, thành phố và xã, phường trong danh sách, nhập ấp và địa chỉ chi tiết
 - Thanh toán khi nhận hàng (COD), miễn phí giao, hiện ngày giao dự kiến

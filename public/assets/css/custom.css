@@ -755,6 +755,36 @@ a:hover {
     object-fit: contain;
 }
 
+/* Ô số lượng trong giỏ hàng: nút trừ và cộng ở hai bên thay cho mũi tên của trình duyệt */
+.cart-quantity {
+    width: 140px;
+    margin-inline: auto;
+    flex-wrap: nowrap;
+}
+
+.cart-quantity .cart-step {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+}
+
+.cart-quantity input {
+    padding-inline: 0.25rem;
+    appearance: textfield;
+}
+
+.cart-quantity input::-webkit-inner-spin-button,
+.cart-quantity input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+@media (scripting: none) {
+    .cart-quantity .cart-step {
+        display: none;
+    }
+}
+
 /* 13. Bảng giỏ hàng trên điện thoại: mỗi sản phẩm là một khối hai cột thay vì một hàng */
 @media (max-width: 767.98px) {
     .cart-table,
@@ -799,11 +829,11 @@ a:hover {
         font-weight: 400;
     }
 
-    .cart-table tbody input {
-        margin-left: 0 !important;
+    .cart-quantity {
+        margin-left: 0;
     }
 
-    .cart-table tbody .btn {
+    .cart-table tbody .btn:not(.cart-step) {
         min-width: 90px;
         min-height: 40px;
     }

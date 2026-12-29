@@ -5,6 +5,17 @@ require_once '/var/www/src/includes/cart.php';
 require_once '/var/www/src/includes/format.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // assets/js/cart-page.js gửi ngầm mỗi khi khách đổi số lượng ở trang giỏ hàng
+    if (isset($_POST['update_quantity'])) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(update_cart_quantity(
+            $conn,
+            (int) $_POST['update_quantity'],
+            (int) ($_POST['quantity'] ?? 0)
+        ));
+        exit;
+    }
+
     // Nút "Tiến hành đặt hàng" cũng lưu số lượng đang nhập trước khi chuyển trang
     if (isset($_POST['update_cart']) || isset($_POST['checkout'])) {
         $quantities = $_POST['quantities'] ?? [];
@@ -92,80 +103,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (isset($_POST['remove_product'])) {
         $productID = (int) $_POST['remove_product'];
-        if ($productID > 0) {
+        if (isset($_SESSION['cart'][$productID])) {
             unset($_SESSION['cart'][$productID]);
+
+            $stmtName = $conn->prepare('SELECT ProductName FROM products WHERE ProductID = ?');
+            $stmtName->bind_param('i', $productID);
+            $stmtName->execute();
+            $removedName = $stmtName->get_result()->fetch_column();
+            $stmtName->close();
+
+            $_SESSION['flash_cart'] = [
+                'type' => 'success',
+                'text' => $removedName
+                    ? "Đã xóa \"$removedName\" khỏi giỏ hàng."
+                    : 'Đã xóa sản phẩm khỏi giỏ hàng.',
+            ];
         }
         header('Location: /cart.php');
         exit;
     }
 }
 
-// Thông báo của lần thêm vào giỏ trước đó, chỉ hiện một lần
+// Thông báo của lần thêm, đổi số lượng hoặc xóa trước đó, chỉ hiện một lần
 $cartMessage = $_SESSION['flash_cart'] ?? null;
 unset($_SESSION['flash_cart']);
 
-$cart = $_SESSION['cart'] ?? [];
-$cartItems = [];
-$removedProducts = [];
-$stockWarnings = [];
-$totalAmount = 0;
-
-if (!empty($cart)) {
-    foreach ($cart as $productID => $quantity) {
-        $sql = "
-            SELECT
-                p.ProductID,
-                p.ProductCode,
-                p.ProductName,
-                p.Price,
-                p.StockQuantity,
-                p.IsActive,
-                (
-                    SELECT pi.ImageFile
-                    FROM product_images pi
-                    WHERE pi.ProductID = p.ProductID
-                      AND pi.IsPrimary = 1
-                    LIMIT 1
-                ) AS ImageFile
-            FROM products p
-            WHERE
-                p.ProductID = ?
-        ";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param('i', $productID);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $product = $result->fetch_assoc();
-        $result->free();
-        $stmt->close();
-
-        // Sản phẩm đã ngừng bán hoặc bị xóa: bỏ khỏi giỏ và báo cho khách biết
-        if (!$product || (int) $product['IsActive'] !== 1) {
-            unset($_SESSION['cart'][$productID]);
-            $removedProducts[] = $product['ProductName'] ?? 'Sản phẩm không còn tồn tại';
-        } elseif ((int) $product['StockQuantity'] <= 0) {
-            unset($_SESSION['cart'][$productID]);
-            $stockWarnings[] = "\"{$product['ProductName']}\" đã hết hàng nên được bỏ khỏi giỏ hàng.";
-        } else {
-            $quantity = (int) $quantity;
-            $stockQuantity = (int) $product['StockQuantity'];
-
-            // Tồn kho đã giảm từ lúc thêm vào giỏ: hạ số lượng và báo cho khách biết
-            if ($quantity > $stockQuantity) {
-                $stockWarnings[] = "\"{$product['ProductName']}\" chỉ còn $stockQuantity trong kho"
-                    . " nên số lượng được giảm từ $quantity xuống $stockQuantity.";
-                $quantity = $stockQuantity;
-                $_SESSION['cart'][$productID] = $quantity;
-            }
-
-            $subtotal = (float) $product['Price'] * $quantity;
-            $product['Quantity'] = $quantity;
-            $product['Subtotal'] = $subtotal;
-            $cartItems[] = $product;
-            $totalAmount += $subtotal;
-        }
-    }
-}
+['items' => $cartItems, 'total' => $totalAmount, 'notices' => $cartNotices] = load_cart($conn);
 
 $pageTitle = 'Giỏ hàng';
 require_once '/var/www/src/includes/frontend/header.php';
@@ -181,23 +144,16 @@ require_once '/var/www/src/includes/frontend/navbar.php';
     </div>
 
     <?php if ($cartMessage !== null): ?>
-        <div class="alert alert-<?= $cartMessage['type'] ?>">
+        <div class="alert alert-<?= $cartMessage['type'] ?>" role="status">
             <?= htmlspecialchars($cartMessage['text']) ?>
         </div>
     <?php endif; ?>
 
-    <?php foreach ($stockWarnings as $stockWarning): ?>
-        <div class="alert alert-warning">
-            <?= htmlspecialchars($stockWarning) ?>
+    <?php foreach ($cartNotices as $cartNotice): ?>
+        <div class="alert alert-warning" role="status">
+            <?= htmlspecialchars($cartNotice) ?>
         </div>
     <?php endforeach; ?>
-
-    <?php if (!empty($removedProducts)): ?>
-        <div class="alert alert-warning">
-            Các sản phẩm sau đã ngừng bán nên được bỏ khỏi giỏ hàng:
-            <strong><?= htmlspecialchars(implode(', ', $removedProducts)) ?></strong>.
-        </div>
-    <?php endif; ?>
 
     <?php if (empty($cartItems)): ?>
         <div class="alert alert-info">
@@ -230,7 +186,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     </thead>
                     <tbody>
                         <?php foreach ($cartItems as $item): ?>
-                            <tr>
+                            <tr data-product-id="<?= (int) $item['ProductID'] ?>">
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
                                         <?php if (!empty($item['ImageFile'])): ?>
@@ -254,19 +210,33 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                     <?= format_price($item['Price']) ?>
                                 </td>
                                 <td class="text-center" data-label="Số lượng">
-                                    <input
-                                        type="number"
-                                        name="quantities[<?= (int) $item['ProductID'] ?>]"
-                                        value="<?= (int) $item['Quantity'] ?>"
-                                        min="1"
-                                        max="<?= (int) $item['StockQuantity'] ?>"
-                                        required
-                                        aria-label="Số lượng <?= htmlspecialchars($item['ProductName']) ?>"
-                                        class="form-control mx-auto"
-                                        style="width: 90px;"
-                                    >
+                                    <div class="input-group cart-quantity">
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary cart-step"
+                                            data-step="-1"
+                                            aria-label="Giảm số lượng <?= htmlspecialchars($item['ProductName']) ?>"
+                                        ><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                                        <input
+                                            type="number"
+                                            name="quantities[<?= (int) $item['ProductID'] ?>]"
+                                            value="<?= (int) $item['Quantity'] ?>"
+                                            min="1"
+                                            max="<?= (int) $item['StockQuantity'] ?>"
+                                            required
+                                            autocomplete="off"
+                                            aria-label="Số lượng <?= htmlspecialchars($item['ProductName']) ?>"
+                                            class="form-control text-center"
+                                        >
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary cart-step"
+                                            data-step="1"
+                                            aria-label="Tăng số lượng <?= htmlspecialchars($item['ProductName']) ?>"
+                                        ><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                                    </div>
                                 </td>
-                                <td class="text-end fw-bold" data-label="Thành tiền">
+                                <td class="text-end fw-bold cart-subtotal" data-label="Thành tiền">
                                     <?= format_price($item['Subtotal']) ?>
                                 </td>
                                 <td class="text-center">
@@ -289,7 +259,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             <th colspan="3" class="text-end">
                                 Tổng cộng
                             </th>
-                            <th class="text-end fs-5">
+                            <th class="text-end fs-5" id="cart-total" aria-live="polite">
                                 <?= format_price($totalAmount) ?>
                             </th>
                             <th></th>
@@ -297,15 +267,14 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                     </tfoot>
                 </table>
             </div>
-            <div class="d-flex justify-content-end mt-3">
-                <button
-                    type="submit"
-                    name="update_cart"
-                    class="btn btn-primary"
-                >
-                    Cập nhật giỏ hàng
-                </button>
-            </div>
+            <!-- Giá tự cập nhật bằng JavaScript, nút này chỉ hiện khi trình duyệt tắt JavaScript -->
+            <noscript>
+                <div class="d-flex justify-content-end mt-3">
+                    <button type="submit" name="update_cart" class="btn btn-primary">
+                        Cập nhật giỏ hàng
+                    </button>
+                </div>
+            </noscript>
         </form>
 
         <div class="d-flex justify-content-between align-items-center mt-4">
@@ -316,6 +285,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                 Tiến hành đặt hàng
             </button>
         </div>
+        <script src="<?= asset_url('/assets/js/cart-page.js') ?>" defer></script>
     <?php endif; ?>
 </main>
 
