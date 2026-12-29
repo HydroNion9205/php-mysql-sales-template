@@ -13,7 +13,7 @@ $stats = $conn->query("
         (SELECT COUNT(*) FROM products WHERE StockQuantity <= 5) AS LowStockCount,
         (SELECT COUNT(*) FROM orders) AS OrderCount,
         (SELECT COUNT(*) FROM orders WHERE Status = 'Pending') AS PendingCount,
-        (SELECT COALESCE(SUM(TotalAmount), 0) FROM orders WHERE Status <> 'Cancelled') AS Revenue
+        (SELECT COALESCE(SUM(TotalAmount), 0) FROM orders WHERE Status = 'Completed') AS Revenue
 ")->fetch_assoc();
 
 $latestOrders = $conn->query("
@@ -32,7 +32,7 @@ $cards = [
     ['Sắp hết hàng (≤ 5)', number_format((int) $stats['LowStockCount']), '/admin/products/?status=low-stock'],
     ['Đơn hàng', number_format((int) $stats['OrderCount']), '/admin/orders/'],
     ['Đơn chờ xử lý', number_format((int) $stats['PendingCount']), '/admin/orders/?status=Pending'],
-    ['Doanh thu (trừ đơn hủy)', format_price($stats['Revenue']), '/admin/orders/'],
+    ['Doanh thu (đơn hoàn thành)', format_price($stats['Revenue']), '/admin/orders/?status=Completed'],
 ];
 ?>
 
