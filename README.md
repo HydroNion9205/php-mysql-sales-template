@@ -9,6 +9,7 @@ Dự án thực hành học phần Phát triển ứng dụng web mã nguồn m�
 - Trang chủ, danh sách sản phẩm có tìm kiếm, lọc theo danh mục và khoảng giá, sắp xếp, phân trang
 - Trang chi tiết sản phẩm có nhiều ảnh, giỏ hàng lưu trong session, thêm vào giỏ mà không rời trang đang xem
 - Đặt hàng (khách vãng lai hoặc đã đăng nhập), kiểm tra tồn kho trong transaction
+- Địa chỉ giao hàng: chọn tỉnh, thành phố và xã, phường trong danh sách, nhập ấp và địa chỉ chi tiết
 - Thanh toán khi nhận hàng (COD), miễn phí giao, hiện ngày giao dự kiến
 - Đăng ký, đăng nhập, đăng xuất (mật khẩu băm bằng `password_hash`)
 - Tài khoản: sửa thông tin, đổi mật khẩu, xem lại đơn hàng của mình
@@ -69,11 +70,19 @@ docker compose exec db sh -c 'cat /tmp/migrations/*.sql | mysql -u root -p$MYSQL
 Khách hàng có thể tự đăng ký tại `/register.php` hoặc đặt hàng không cần đăng nhập.
 Đây là mật khẩu mẫu cho môi trường học tập, cần đổi trước khi chạy ở nơi khác.
 
+## Danh sách tỉnh, xã, phường
+
+`public/assets/vendor/vietnam-address/vietnam-address.json` gồm 34 tỉnh, thành phố và
+3.321 xã, phường, đặc khu theo địa giới từ ngày 20/9/2026, lấy từ
+[vietnamese-provinces-database](https://github.com/thanglequoc/vietnamese-provinces-database)
+bản v5.2.0 (giấy phép MIT).
+
 ## Cấu trúc thư mục
 
 ```
 public/          Trang web (document root): cửa hàng, api/, admin/, assets/, uploads/
-                 assets/vendor/ chứa Bootstrap, Bootstrap Icons và phông chữ, không cần CDN
+                 assets/vendor/ chứa Bootstrap, Bootstrap Icons, phông chữ và danh sách tỉnh,
+                 xã, phường, không cần CDN
 src/config/      Kết nối CSDL (database.php), session (session.php)
 src/includes/    Header, navbar, footer và hàm dùng chung cho cửa hàng và trang quản trị;
                  admin/auth.php kiểm tra quyền

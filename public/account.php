@@ -4,6 +4,7 @@ require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
 require_once '/var/www/src/includes/login_throttle.php';
 require_once '/var/www/src/includes/login_redirect.php';
+require_once '/var/www/src/includes/address.php';
 
 if (!isset($_SESSION['customer_id'])) {
     header('Location: ' . with_next('/login.php', $_SERVER['REQUEST_URI']));
@@ -31,6 +32,7 @@ if (!$customer) {
 $customerName = $customer['CustomerName'];
 $phone = $customer['Phone'] ?? '';
 $address = $customer['Address'] ?? '';
+$addressFields = parse_address($address);
 $profileError = '';
 $passwordError = '';
 
@@ -40,10 +42,18 @@ function post_string(string $name): string
     return is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
 }
 
-if (isset($_POST['update_profile'])) {
+// Nút show_wards chỉ hiện khi trình duyệt tắt JavaScript, để tải xã, phường của tỉnh đã chọn
+if (isset($_POST['update_profile']) || isset($_POST['show_wards'])) {
     $customerName = trim(post_string('customer_name'));
     $phone = trim(post_string('phone'));
-    $address = trim(post_string('address'));
+    $addressFields = address_from_post();
+}
+
+if (isset($_POST['update_profile'])) {
+    // Địa chỉ được để trống; địa chỉ cũ không sửa gì thì giữ nguyên
+    $isAddressEmpty = implode('', $addressFields) === '';
+    $isAddressChanged = $addressFields != parse_address($address);
+    $addressError = $isAddressEmpty || !$isAddressChanged ? '' : address_error($addressFields);
     $normalizedPhone = $phone === '' ? '' : normalize_phone($phone);
 
     if ($customerName === '') {
@@ -52,9 +62,15 @@ if (isset($_POST['update_profile'])) {
         $profileError = 'Họ và tên tối đa 100 ký tự.';
     } elseif ($normalizedPhone === null) {
         $profileError = PHONE_ERROR_MESSAGE;
-    } elseif (mb_strlen($address) > 200) {
-        $profileError = 'Địa chỉ tối đa 200 ký tự.';
+    } elseif ($addressError !== '') {
+        $profileError = $addressError;
     } else {
+        if ($isAddressEmpty) {
+            $address = '';
+        } elseif ($isAddressChanged) {
+            $address = format_address($addressFields);
+        }
+
         $stmt = $conn->prepare("
             UPDATE customers
             SET CustomerName = ?, Phone = ?, Address = ?
@@ -161,18 +177,11 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                 value="<?= htmlspecialchars($phone) ?>"
                             >
                         </div>
-                        <div class="mb-3">
-                            <label for="address" class="form-label">Địa chỉ giao hàng</label>
-                            <input
-                                type="text"
-                                id="address"
-                                name="address"
-                                class="form-control"
-                                maxlength="200"
-                                autocomplete="street-address"
-                                value="<?= htmlspecialchars($address) ?>"
-                            >
-                        </div>
+                        <h3 class="h6">Địa chỉ giao hàng</h3>
+                        <?php
+                        $addressRequired = false;
+                        require '/var/www/src/includes/frontend/address_fields.php';
+                        ?>
                         <button type="submit" name="update_profile" class="btn btn-primary">Lưu thông tin</button>
                     </form>
                 </div>

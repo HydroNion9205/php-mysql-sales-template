@@ -4,6 +4,7 @@ require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
 require_once '/var/www/src/includes/format.php';
 require_once '/var/www/src/includes/order.php';
+require_once '/var/www/src/includes/address.php';
 require_once '/var/www/src/includes/login_redirect.php';
 
 $pageTitle = 'Đặt hàng';
@@ -101,7 +102,7 @@ $customerID = null;
 $customerName = '';
 $email = '';
 $phone = '';
-$address = '';
+$addressFields = parse_address('');
 $errorMessage = '';
 
 if ($isLoggedIn) {
@@ -137,36 +138,33 @@ if ($isLoggedIn) {
     $customerName = $customer['CustomerName'];
     $email = $customer['Email'] ?? '';
     $phone = $customer['Phone'] ?? '';
-    $address = $customer['Address'] ?? '';
+    $addressFields = parse_address($customer['Address'] ?? '');
+}
+
+// Nút show_wards chỉ hiện khi trình duyệt tắt JavaScript, để tải xã, phường của tỉnh đã chọn
+if (isset($_POST['place_order']) || isset($_POST['show_wards'])) {
+    if (!$isLoggedIn) {
+        $customerName = trim($_POST['customer_name'] ?? '');
+    }
+    $phone = trim($_POST['phone'] ?? '');
+    $addressFields = address_from_post();
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
-    if ($isLoggedIn) {
-        $phone = trim($_POST['phone'] ?? '');
-        $address = trim($_POST['address'] ?? '');
-
-        if ($phone === '' || $address === '') {
-            $errorMessage = 'Vui lòng nhập đầy đủ thông tin khách hàng.';
-        }
+    if ($customerName === '' || $phone === '') {
+        $errorMessage = 'Vui lòng nhập đầy đủ thông tin khách hàng.';
     } else {
-        $customerName = trim($_POST['customer_name'] ?? '');
-        $phone = trim($_POST['phone'] ?? '');
-        $address = trim($_POST['address'] ?? '');
-
-        if ($customerName === '' || $phone === '' || $address === '') {
-            $errorMessage = 'Vui lòng nhập đầy đủ thông tin khách hàng.';
-        }
+        $errorMessage = address_error($addressFields);
     }
 
     if ($errorMessage === '') {
         if (mb_strlen($customerName) > 100) {
             $errorMessage = 'Họ và tên tối đa 100 ký tự.';
-        } elseif (mb_strlen($address) > 200) {
-            $errorMessage = 'Địa chỉ tối đa 200 ký tự.';
         }
     }
 
     if ($errorMessage === '') {
+        $address = format_address($addressFields);
         $normalizedPhone = normalize_phone($phone);
 
         if ($normalizedPhone === null) {
@@ -475,19 +473,10 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                             >
                         </div>
 
-                        <div class="mb-3">
-                            <label for="address" class="form-label">
-                                Địa chỉ
-                            </label>
-                            <textarea
-                                class="form-control"
-                                id="address"
-                                name="address"
-                                maxlength="200"
-                                rows="3"
-                                required
-                            ><?= htmlspecialchars($address) ?></textarea>
-                        </div>
+                        <?php
+                        $addressRequired = true;
+                        require '/var/www/src/includes/frontend/address_fields.php';
+                        ?>
 
                         <div class="border rounded bg-light p-3 mb-3">
                             <h3 class="h6">Giao hàng và thanh toán</h3>
