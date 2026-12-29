@@ -181,7 +181,11 @@ async function loadCategories() {
     }
 }
 
+// Số thứ tự của lần tải mới nhất, để bỏ qua kết quả về trễ của lần chọn trước
+let latestRequest = 0;
+
 async function loadProducts() {
+    const request = ++latestRequest;
     loadingElement.classList.remove('d-none');
     errorElement.classList.add('d-none');
     productListElement.innerHTML = '';
@@ -209,6 +213,9 @@ async function loadProducts() {
         }
 
         const result = await response.json();
+        if (request !== latestRequest) {
+            return;
+        }
         if (!result.success) {
             throw new Error('API trả về kết quả không hợp lệ.');
         }
@@ -228,10 +235,14 @@ async function loadProducts() {
             .map(createProductCard)
             .join('');
     } catch (error) {
-        errorElement.textContent = error.message;
-        errorElement.classList.remove('d-none');
+        if (request === latestRequest) {
+            errorElement.textContent = error.message;
+            errorElement.classList.remove('d-none');
+        }
     } finally {
-        loadingElement.classList.add('d-none');
+        if (request === latestRequest) {
+            loadingElement.classList.add('d-none');
+        }
     }
 }
 
@@ -239,6 +250,9 @@ filterForm.addEventListener('submit', function (event) {
     event.preventDefault();
     loadProducts();
 });
+
+// Chọn danh mục là lọc ngay, không cần bấm Tìm kiếm
+categoryElement.addEventListener('change', loadProducts);
 
 async function initializePage() {
     await loadCategories();

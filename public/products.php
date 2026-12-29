@@ -165,6 +165,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
     <!-- Form tìm kiếm, lọc và sắp xếp -->
     <form
+        id="filter-form"
         method="get"
         action="/products.php"
         class="row g-3 mb-4"
@@ -280,6 +281,33 @@ require_once '/var/www/src/includes/frontend/navbar.php';
         </div>
     <?php endif; ?>
 </main>
+
+<script>
+// Chọn danh mục, khoảng giá hoặc cách sắp xếp là lọc ngay, không cần bấm Tìm kiếm
+(function () {
+    const filterForm = document.getElementById('filter-form');
+    const focusKey = 'filter-focus';
+
+    filterForm.querySelectorAll('select').forEach(function (select) {
+        select.addEventListener('change', function () {
+            sessionStorage.setItem(focusKey, select.id);
+            filterForm.requestSubmit();
+        });
+    });
+
+    window.addEventListener('pageshow', function () {
+        // Khi bấm Quay lại, đưa các ô về đúng bộ lọc của kết quả đang hiện
+        filterForm.reset();
+
+        // Trả con trỏ về ô vừa chọn để dùng tiếp bằng bàn phím
+        const select = document.getElementById(sessionStorage.getItem(focusKey) || '');
+        sessionStorage.removeItem(focusKey);
+        if (select) {
+            select.focus({ preventScroll: true });
+        }
+    });
+})();
+</script>
 
 <?php
 $result->free();
