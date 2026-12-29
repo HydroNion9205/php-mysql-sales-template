@@ -37,6 +37,7 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/sample_data.sql:/docker-entrypoint-initdb.d/03-sample-data.sql:ro
+      - ./database/catalog_data.sql:/docker-entrypoint-initdb.d/04-catalog-data.sql:ro
 
 volumes:
   mysql_data:

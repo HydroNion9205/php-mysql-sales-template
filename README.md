@@ -42,8 +42,8 @@ docker compose up -d --build
 
 Mở http://localhost:8080 (cửa hàng) và http://localhost:8080/admin/ (quản trị).
 
-Khi khởi động lần đầu, MySQL tự chạy lần lượt `database/schema.sql`, `database/seed.sql`
-và `database/sample_data.sql`. Muốn tạo lại cơ sở dữ liệu từ đầu:
+Khi khởi động lần đầu, MySQL tự chạy lần lượt `database/schema.sql`, `database/seed.sql`,
+`database/sample_data.sql` và `database/catalog_data.sql`. Muốn tạo lại cơ sở dữ liệu từ đầu:
 
 ```bash
 docker compose down -v
@@ -86,7 +86,8 @@ public/          Trang web (document root): cửa hàng, api/, admin/, assets/, 
 src/config/      Kết nối CSDL (database.php), session (session.php)
 src/includes/    Header, navbar, footer và hàm dùng chung cho cửa hàng và trang quản trị;
                  admin/auth.php kiểm tra quyền
-database/        schema.sql, seed.sql, sample_data.sql, migrations/
+database/        schema.sql, seed.sql, sample_data.sql, catalog_data.sql (54 sản phẩm
+                 cho 9 danh mục, nhà cung cấp, đơn vị vận chuyển), migrations/
 docker/php/      Dockerfile cho PHP 8.3 + Apache
 Baocao/          Báo cáo đồ án
 ```

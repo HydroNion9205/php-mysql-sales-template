@@ -4,7 +4,7 @@ INSERT INTO categories (CategoryName, Description)
 VALUES
     ('Điện thoại', 'Các sản phẩm điện thoại di động'),
     ('Máy tính', 'Máy tính xách tay và máy tính để bàn'),
-    ('Phụ kiện', 'Phụ kiện dành cho thiết bị công nghệ');
+    ('Chuột, Bàn phím', 'Chuột và bàn phím cho học tập, làm việc và chơi game');
 
 INSERT INTO suppliers
     (SupplierName, ContactName, Address, City, PostalCode, Country, Phone)
