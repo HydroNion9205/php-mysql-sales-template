@@ -58,17 +58,41 @@ if ($prodResult) {
     $prodResult->free();
 }
 
-// Hàm hỗ trợ ánh xạ icon cho từng danh mục
-function getCategoryIcon($catName) {
-    $name = mb_strtolower($catName, 'UTF-8');
-    if (str_contains($name, 'thoại') || str_contains($name, 'phone')) {
-        return 'bi-phone';
-    } elseif (str_contains($name, 'tính') || str_contains($name, 'laptop') || str_contains($name, 'pc')) {
-        return 'bi-laptop';
-    } elseif (str_contains($name, 'kiện') || str_contains($name, 'tai nghe') || str_contains($name, 'chuột')) {
-        return 'bi-headphones';
+/*
+ * Biểu tượng của danh mục theo từ khóa trong tên, dòng nào khớp trước thì dùng dòng đó.
+ * Tên cụ thể đứng trước tên chung, ví dụ "Màn hình máy tính" phải ra màn hình.
+ */
+const CATEGORY_ICONS = [
+    'phụ kiện'                                        => 'bi-headphones',
+    'linh kiện|cpu|ram'                               => 'bi-cpu',
+    'màn hình|monitor'                                => 'bi-display',
+    'máy tính bảng|tablet|ipad'                       => 'bi-tablet',
+    'đồng hồ|smartwatch|watch'                        => 'bi-smartwatch',
+    'pin|sạc'                                         => 'bi-battery-charging',
+    'máy ảnh|máy quay|camera'                         => 'bi-camera',
+    'gaming|game|play ?station|xbox|nintendo|tay cầm' => 'bi-controller',
+    'mạng|wifi|router'                                => 'bi-router',
+    'tai nghe|headphone'                              => 'bi-headphones',
+    'loa|âm thanh'                                    => 'bi-speaker',
+    'bàn phím'                                        => 'bi-keyboard',
+    'chuột'                                           => 'bi-mouse',
+    'máy in'                                          => 'bi-printer',
+    'tivi|tv'                                         => 'bi-tv',
+    'ổ cứng|ssd|usb|thẻ nhớ|lưu trữ'                  => 'bi-device-ssd',
+    'điện thoại|smartphone|iphone|phone'              => 'bi-phone',
+    'máy tính|laptop|macbook|pc'                      => 'bi-laptop'
+];
+
+function getCategoryIcon(string $catName): string
+{
+    foreach (CATEGORY_ICONS as $keywords => $icon) {
+        // Chỉ khớp trọn từ, để "pin" không khớp với "shopping"
+        if (preg_match("/(?<!\\pL)(?:$keywords)(?!\\pL)/iu", $catName)) {
+            return $icon;
+        }
     }
-    return 'bi-cpu';
+
+    return 'bi-box-seam';
 }
 
 require_once '/var/www/src/includes/frontend/header.php';
