@@ -17,6 +17,7 @@ Dự án thực hành học phần Phát triển ứng dụng web mã nguồn m�
 
 **Quản trị** (chỉ tài khoản có `Role = 'admin'`)
 - Tổng quan: số sản phẩm, đơn hàng, đơn chờ xử lý, doanh thu
+- Thống kê: doanh thu theo khoảng ngày, đơn theo trạng thái, sản phẩm bán chạy, hàng sắp hết, in báo cáo
 - Danh mục: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)
 - Sản phẩm: thêm, sửa, xóa, tối đa 4 ảnh mỗi sản phẩm (kiểm tra MIME, mỗi ảnh tối đa 2 MB)
 - Nhà cung cấp: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)

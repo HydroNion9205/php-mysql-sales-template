@@ -7,13 +7,14 @@ $navItems = [
     '/admin/suppliers/'  => 'Nhà cung cấp',
     '/admin/shippers/'   => 'Người giao hàng',
     '/admin/customers/'  => 'Khách hàng',
-    '/admin/orders/'     => 'Đơn hàng'
+    '/admin/orders/'     => 'Đơn hàng',
+    '/admin/reports/'    => 'Thống kê'
 ];
 $navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
 ?>
-<nav class="navbar navbar-expand-xl bg-dark navbar-dark">
+<nav class="navbar navbar-expand-xl bg-dark navbar-dark d-print-none">
     <div class="container">
-        <a class="navbar-brand" href="/admin/">Sales Management</a>
+        <a class="navbar-brand" href="/admin/">Quản trị</a>
 
         <button
             class="navbar-toggler"
@@ -32,7 +33,7 @@ $navCurrent = dirname($_SERVER['SCRIPT_NAME']) . '/';
                 <?php foreach ($navItems as $navPath => $navLabel): ?>
                     <li class="nav-item">
                         <a
-                            class="nav-link px-2<?= $navPath === $navCurrent ? ' active bg-white bg-opacity-10 rounded' : '' ?>"
+                            class="nav-link px-2 text-nowrap<?= $navPath === $navCurrent ? ' active bg-white bg-opacity-10 rounded' : '' ?>"
                             <?= $navPath === $navCurrent ? 'aria-current="true"' : '' ?>
                             href="<?= $navPath ?>"
                         >
