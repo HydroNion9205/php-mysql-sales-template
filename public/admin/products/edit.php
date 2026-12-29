@@ -629,7 +629,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 multiple
             >
             <div class="form-text">
-                Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB, mỗi sản phẩm tối đa 4 ảnh.
+                Chấp nhận JPG, PNG hoặc WebP. Mỗi ảnh tối đa 2 MB,
+                mỗi lần thêm tối đa <?= PRODUCT_IMAGE_MAX_UPLOAD ?> ảnh.
             </div>
         </div>
 

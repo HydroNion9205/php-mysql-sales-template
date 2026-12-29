@@ -4,6 +4,7 @@ $pageTitle = 'Thêm sản phẩm';
 
 require_once '/var/www/src/config/database.php';
 require_once '/var/www/src/includes/validation.php';
+require_once '/var/www/src/includes/admin/product_images.php';
 
 $error = '';
 
@@ -76,8 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $fileCount = count($files['name']);
 
-        if ($fileCount < 1 || $fileCount > 4) {
-            $error = 'Chỉ được chọn từ 1 đến 4 ảnh.';
+        if ($fileCount < 1 || $fileCount > PRODUCT_IMAGE_MAX_UPLOAD) {
+            $error = 'Chỉ được chọn từ 1 đến ' . PRODUCT_IMAGE_MAX_UPLOAD . ' ảnh.';
 
         } else {
 
@@ -450,7 +451,8 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 required
             >
             <div class="form-text">
-                Chọn từ 1 đến 4 ảnh. Chấp nhận JPG, PNG hoặc WebP.
+                Chọn từ 1 đến <?= PRODUCT_IMAGE_MAX_UPLOAD ?> ảnh, có thể thêm ảnh khác ở trang sửa sản phẩm.
+                Chấp nhận JPG, PNG hoặc WebP.
                 Mỗi ảnh tối đa 2 MB. Ảnh đầu tiên là ảnh chính.
             </div>
         </div>

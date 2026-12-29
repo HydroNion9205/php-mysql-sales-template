@@ -1,10 +1,12 @@
 <?php
 /*
- * Các hàm lưu ảnh sản phẩm, dùng cho trang sửa sản phẩm.
+ * Các hàm lưu ảnh sản phẩm, dùng cho trang thêm và trang sửa sản phẩm.
+ * Mỗi sản phẩm có bao nhiêu ảnh cũng được, chỉ giới hạn số ảnh trong một lần gửi.
+ * Khi đổi hai giới hạn dưới đây, đổi cả giới hạn của PHP trong docker/php/Dockerfile.
  */
 const PRODUCT_IMAGE_DIR = '/var/www/html/uploads/products/';
 const PRODUCT_IMAGE_MAX_SIZE = 2 * 1024 * 1024; // 2 MB
-const PRODUCT_IMAGE_MAX_COUNT = 4;
+const PRODUCT_IMAGE_MAX_UPLOAD = 20;
 
 /*
  * Kiểm tra các ảnh được gửi lên từ ô chọn nhiều file.
@@ -52,6 +54,10 @@ function read_uploaded_images(?array $files): array
         ];
     }
 
+    if (count($images) > PRODUCT_IMAGE_MAX_UPLOAD) {
+        throw new RuntimeException('Mỗi lần chỉ được thêm tối đa ' . PRODUCT_IMAGE_MAX_UPLOAD . ' ảnh.');
+    }
+
     return $images;
 }
 
@@ -76,14 +82,6 @@ function add_product_images(mysqli $conn, int $productID, string $productName, a
 
     $imageCount = (int) $imageState['ImageCount'];
     $nextSortOrder = (int) $imageState['MaxSortOrder'] + 1;
-
-    // Giữ cùng quy tắc với trang thêm sản phẩm: tối đa 4 ảnh
-    if ($imageCount + count($images) > PRODUCT_IMAGE_MAX_COUNT) {
-        throw new RuntimeException(
-            'Mỗi sản phẩm chỉ được có tối đa ' . PRODUCT_IMAGE_MAX_COUNT
-            . ' ảnh (hiện có ' . $imageCount . ' ảnh).'
-        );
-    }
 
     $movedFiles = [];
 

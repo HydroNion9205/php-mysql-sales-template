@@ -20,7 +20,7 @@ Dự án thực hành học phần Phát triển ứng dụng web mã nguồn m�
 - Tổng quan: số sản phẩm, đơn hàng, đơn chờ xử lý, doanh thu
 - Thống kê: doanh thu theo khoảng ngày, đơn theo trạng thái, sản phẩm bán chạy, hàng sắp hết, in báo cáo
 - Danh mục: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)
-- Sản phẩm: thêm, sửa, xóa, tối đa 4 ảnh mỗi sản phẩm (kiểm tra MIME, mỗi ảnh tối đa 2 MB)
+- Sản phẩm: thêm, sửa, xóa, nhiều ảnh mỗi sản phẩm (mỗi lần thêm tối đa 20 ảnh, kiểm tra MIME, mỗi ảnh tối đa 2 MB)
 - Nhà cung cấp: thêm, sửa, xóa (chặn xóa khi còn sản phẩm)
 - Người giao hàng: thêm, sửa, xóa (chặn xóa khi đã được gán cho đơn hàng)
 - Khách hàng: xem danh sách, đặt lại mật khẩu
